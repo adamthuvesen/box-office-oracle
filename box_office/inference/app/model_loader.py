@@ -568,6 +568,14 @@ class ModelLoader:
             except OSError as e:
                 logger.warning(f"Could not reap stale cache entry {entry}: {e}")
 
+        # Forget the reaped files too, so a rollback to an earlier package
+        # downloads it again instead of opening a deleted path.
+        self._extracted_artifacts_cache = {
+            arn: paths
+            for arn, paths in self._extracted_artifacts_cache.items()
+            if paths.get("expected_sha256") == keep_sha256
+        }
+
     def get_latest_approved_model_info(self) -> dict[str, Any] | None:
         return self._get_latest_approved_model_info()
 

@@ -47,6 +47,8 @@ def _parse_json_or_python_repr_str_list(raw: str) -> list[str]:
             ValueError,
             SyntaxError,
             TypeError,
+            RecursionError,
+            MemoryError,
         ):
             continue
         if isinstance(parsed, list):
@@ -67,7 +69,7 @@ def _normalize_str_list(value: Any) -> list[str]:
 class PredictionRequest(BaseModel):
     """Input schema for prediction requests."""
 
-    model_config = ConfigDict(protected_namespaces=(), extra="forbid")
+    model_config = ConfigDict(protected_namespaces=(), extra="forbid", allow_inf_nan=False)
 
     # Core movie features
     budget: float = Field(..., ge=0, description="Production budget in USD")
@@ -200,15 +202,20 @@ class PredictionEngine:
         try:
             logger.info(f"Loading model artifacts from {model_path}")
 
-            self.model = joblib.load(model_path)
+            model = joblib.load(model_path)
             logger.info("Model loaded successfully")
 
-            self.preprocessor = joblib.load(preprocessor_path)
+            preprocessor = joblib.load(preprocessor_path)
             logger.info("Feature preprocessor loaded successfully")
 
-            self.scaler = joblib.load(scaler_path)
+            scaler = joblib.load(scaler_path)
             logger.info("Feature scaler loaded successfully")
 
+            # Swap only once every artifact loaded, so a failure cannot pair the
+            # new model with the previous model's preprocessor and scaler.
+            self.model = model
+            self.preprocessor = preprocessor
+            self.scaler = scaler
             self.model_info = model_info
 
             self._is_loaded = True
@@ -360,7 +367,7 @@ class PredictionEngine:
                 model_id=model_info.model_id,
                 model_version=model_info.version,
                 prediction_interval_heuristic=prediction_interval_heuristic,
-                timestamp=datetime.now(UTC).isoformat() + "Z",
+                timestamp=datetime.now(UTC).isoformat(),
                 processing_time_ms=processing_time,
             )
 
