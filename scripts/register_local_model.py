@@ -199,7 +199,7 @@ def main() -> None:
     logger.info("Gate result: %s", json.dumps(gate, default=str))
 
     if gate.get("promote"):
-        registry.update_model_approval_status(
+        update = registry.update_model_approval_status(
             model_package_arn,
             approval_status="Approved",
             approval_description=(
@@ -208,6 +208,8 @@ def main() -> None:
             ),
             approved=args.approved,
         )
+        if update["status"] != "success":
+            raise SystemExit(f"Promotion failed for {model_package_arn}: {update.get('error')}")
         logger.info("PROMOTED to Approved: %s", model_package_arn)
     else:
         logger.warning(
