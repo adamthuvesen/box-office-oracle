@@ -30,7 +30,7 @@ dependencies = [
     "numpy==2.5.4",
     "pandas==2.3.3",
     "pydantic==2.13.4",
-    "pydantic-settings==2.14.1",
+    "pydantic-settings==2.14.2",
     "scikit-learn==1.7.2",
     "scipy==1.18.1",
     "xgboost==3.2.0",
@@ -70,7 +70,7 @@ train = [
     "PyYAML==6.0.3",
     "requests==2.34.2",
     "sagemaker==2.257.7",
-    "snowflake-connector-python[pandas]==4.6.0",
+    "snowflake-connector-python[pandas]==4.8.1",
 ]
 
 
