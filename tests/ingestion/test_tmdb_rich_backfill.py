@@ -8,6 +8,8 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pandas as pd
+import pytest
+import requests
 
 from box_office.ingestion import tmdb_rich_backfill as rich
 
@@ -300,3 +302,24 @@ def test_request_json_retries_after_rate_limit(monkeypatch):
     assert result == {"ok": True}
     assert state.rate_limit_count == 1
     assert state.retry_count == 1
+
+
+def test_request_json_raises_http_error_when_rate_limit_persists(monkeypatch):
+    response = requests.Response()
+    response.status_code = 429
+    response.headers["Retry-After"] = "0"
+    session = MagicMock()
+    session.get.return_value = response
+    monkeypatch.setenv("TMDB_API_TOKEN", "token")
+    monkeypatch.setattr(rich.time, "sleep", lambda *_: None)
+
+    with pytest.raises(requests.HTTPError, match="429"):
+        rich.request_json(
+            session,
+            "https://example.test",
+            params={},
+            config=rich.BackfillConfig(max_retries=1),
+            state=rich.BackfillState(started_at=rich.utc_now()),
+        )
+
+    assert session.get.call_count == 2
