@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=82.0.1", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -61,7 +61,7 @@ inference = [
 
 # Training, data preparation, and ingestion: Prefect, dbt, SageMaker, Snowflake.
 train = [
-    "cryptography==46.0.7",
+    "cryptography==51.0.1",
     "dbt-core==1.12.6",
     "dbt-snowflake==1.12.5",
     "prefect==3.7.3",
