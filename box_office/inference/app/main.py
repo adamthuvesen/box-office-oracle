@@ -25,7 +25,7 @@ from box_office.ml.text_utils import LiteralEvalTooLarge
 
 from .config import get_settings
 from .integrity import ArtifactIntegrityError
-from .model_loader import ModelLoadError
+from .model_loader import ModelLoadError, ModelValidationError
 from .predictor import PredictionResponse
 from .runtime import get_runtime
 
@@ -128,7 +128,9 @@ async def _read_json_object_body(request: Request, correlation_id: str) -> dict[
 
     try:
         request_data = json.loads(raw_body) if raw_body else None
-    except json.JSONDecodeError as e:
+    except (ValueError, RecursionError) as e:
+        # ValueError covers malformed JSON, invalid UTF-8, and over-long integers;
+        # a deeply nested body raises RecursionError.
         logger.warning(f"Invalid JSON body - {correlation_id}: {e}")
         _raise_prediction_error(
             status_code=400,
@@ -338,8 +340,10 @@ async def predict(request: Request) -> PredictionResponse:
         await asyncio.to_thread(runtime.ensure_ready)
     except (
         ModelLoadError,
+        ModelValidationError,
         ArtifactIntegrityError,
         FeatureSchemaVersionMismatch,
+        RuntimeError,  # the engine could not load the model's artifacts
     ) as e:
         logger.error(f"Model refresh failed - {correlation_id}: {e!s}")
         _raise_prediction_error(
@@ -358,7 +362,9 @@ async def predict(request: Request) -> PredictionResponse:
             error="INVALID_INPUT",
             message="Input validation failed",
             correlation_id=correlation_id,
-            details=e.errors(),
+            # errors() can hold exception objects and NaN or infinite inputs, which
+            # the JSON response cannot carry; this renders both as strings.
+            details=json.loads(e.json(), parse_constant=str),
         )
 
     try:

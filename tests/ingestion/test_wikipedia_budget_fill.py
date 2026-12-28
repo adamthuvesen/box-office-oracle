@@ -33,6 +33,9 @@ def test_extract_infobox_budget_missing() -> None:
         ("$20,500,000", 20_500_000),
         ("$6\u20137 million", 6_500_000),
         ("$60-70 million<ref>Mojo</ref>", 65_000_000),
+        ("$20 million\u2013$25 million", 22_500_000),
+        ("$800 thousand \u2013 $1.2 million", 1_000_000),
+        ("$20 million - 2005", 20_000_000),
         ("{{US$|14 million|link=yes}}", 14_000_000),
         ("$1.2 billion", None),  # above sanity bound
         ("$102.5 million (equivalent to $250 million in 2023)", 102_500_000),

@@ -6,6 +6,7 @@ functionality with comprehensive mocking for AWS services.
 """
 
 import pickle
+import shutil
 import tarfile
 import tempfile
 from datetime import UTC, datetime, timedelta
@@ -272,6 +273,56 @@ class TestModelLoader:
             mock_s3.download_file.assert_called_once()
         finally:
             Path(tar_path).unlink()
+
+    def test_rollback_to_a_reaped_model_downloads_it_again(
+        self,
+        mock_aws_clients,
+        temp_cache_dir,
+        sample_model_info,
+        sample_model_package_details,
+        sample_xgboost_model,
+    ):
+        """Loading B reaps A's files, so rejecting B must fetch A again."""
+        mock_s3, mock_sagemaker = mock_aws_clients
+        archives = {}
+        for version in ("1", "2"):
+            sample_xgboost_model.n_estimators = int(version)
+            archives[version] = self._build_model_tar(sample_xgboost_model)
+
+        def describe(ModelPackageName):
+            version = ModelPackageName.rsplit("/", 1)[1]
+            return {
+                **sample_model_package_details,
+                "InferenceSpecification": {
+                    "Containers": [{"ModelDataUrl": f"s3://test-bucket/{version}"}]
+                },
+                "CustomerMetadataProperties": {
+                    "sha256": archives[version][1],
+                    "feature_schema_version": "9",
+                },
+            }
+
+        mock_sagemaker.describe_model_package.side_effect = describe
+        mock_s3.download_file.side_effect = lambda bucket, key, filename: shutil.copy2(
+            archives[key][0], filename
+        )
+        loader = ModelLoader("test-group", cache_dir=temp_cache_dir)
+        try:
+            for version in ("1", "2", "1"):
+                arn = (
+                    f"arn:aws:sagemaker:eu-north-1:123456789012:model-package/test-group/{version}"
+                )
+                mock_sagemaker.list_model_packages.return_value = {
+                    "ModelPackageSummaryList": [{**sample_model_info, "ModelPackageArn": arn}]
+                }
+                loader.load_latest_approved_model()
+                current = loader.get_current_model()
+                assert current is not None
+                assert current[0].n_estimators == int(version)
+                assert all(Path(p).exists() for p in loader.get_model_artifacts_paths().values())
+        finally:
+            for tar_path, _digest in archives.values():
+                Path(tar_path).unlink()
 
     def test_download_and_load_model_sha256_mismatch_blocks_load(
         self,

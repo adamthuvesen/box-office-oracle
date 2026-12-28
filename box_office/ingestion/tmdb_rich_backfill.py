@@ -274,6 +274,7 @@ def request_json(
             )
             if response.status_code == 429:
                 state.rate_limit_count += 1
+                last_error = requests.HTTPError("429 TMDB rate limit", response=response)
                 retry_after = response.headers.get("Retry-After")
                 sleep_for = float(retry_after) if retry_after else 60.0
                 logger.warning("TMDB rate limit hit; sleeping %.1fs", sleep_for)

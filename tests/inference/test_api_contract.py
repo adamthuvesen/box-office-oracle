@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import json
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -24,8 +25,12 @@ from box_office.inference.app.main import MAX_REQUEST_BODY_BYTES, app  # noqa: E
 from box_office.inference.app.model_loader import (  # noqa: E402
     ModelLoader,
     ModelLoadError,
+    ModelValidationError,
 )
-from box_office.inference.app.predictor import PredictionResponse  # noqa: E402
+from box_office.inference.app.predictor import (  # noqa: E402
+    PredictionEngine,
+    PredictionResponse,
+)
 from box_office.ml.feature_schema import FeatureSchemaVersionMismatch  # noqa: E402
 
 # ---------------------------------------------------------------------------
@@ -192,6 +197,49 @@ class TestPayloadShapeContract:
         assert resp.json()["detail"]["error"] == "INVALID_PAYLOAD_SHAPE"
 
 
+class TestUnusableBodyContract:
+    """Bodies the server cannot decode or serialize back are a 400, not a 500."""
+
+    @staticmethod
+    def _post(client, payload: bytes) -> httpx.Response:
+        with patch("box_office.inference.app.main.get_runtime") as get_runtime_mock:
+            get_runtime_mock.return_value.validate_input = PredictionEngine().validate_input
+            return client.post("/predict", content=payload)
+
+    @pytest.mark.parametrize(
+        "payload",
+        [b'{"budget": "\xff"}', b"[" * 200_000, b'{"budget": ' + b"1" * 5000 + b"}"],
+        ids=["invalid-utf8", "deep-nesting", "huge-integer"],
+    )
+    def test_undecodable_body_returns_invalid_json(self, client, payload):
+        resp = self._post(client, payload)
+        assert resp.status_code == 400
+        assert resp.json()["detail"]["error"] == "INVALID_JSON"
+
+    @pytest.mark.parametrize(
+        ("field", "raw_value"),
+        [
+            ("budget", "NaN"),
+            ("budget", "1e999"),
+            ("actors", '"' + "a" * 9000 + '"'),
+        ],
+        ids=["nan", "infinity", "oversize-actors"],
+    )
+    def test_invalid_value_names_the_field(
+        self, client, valid_prediction_payload, field, raw_value
+    ):
+        fields = {k: json.dumps(v) for k, v in valid_prediction_payload.items()}
+        fields[field] = raw_value
+        payload = "{" + ", ".join(f'"{k}": {v}' for k, v in fields.items()) + "}"
+
+        resp = self._post(client, payload.encode())
+
+        assert resp.status_code == 400
+        detail = resp.json()["detail"]
+        assert detail["error"] == "INVALID_INPUT"
+        assert detail["details"][0]["loc"] == [field]
+
+
 # ---------------------------------------------------------------------------
 # 2.3 — Generic error message on prediction failure
 # ---------------------------------------------------------------------------
@@ -228,6 +276,8 @@ class TestPredictionErrorMessageContract:
         [
             ArtifactIntegrityError("bad artifact"),
             FeatureSchemaVersionMismatch("wrong schema"),
+            ModelValidationError("never trained"),
+            RuntimeError("Model loading failed"),
         ],
     )
     def test_model_integrity_and_schema_failures_return_503(

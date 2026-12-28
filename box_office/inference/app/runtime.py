@@ -35,7 +35,14 @@ class ModelRuntime:
         if not current:
             raise ModelLoadError("No approved model available")
 
-        if refreshed or not self._engine.is_loaded():
+        # Compare ids too: after a failed swap the loader has moved on to a model
+        # the engine never loaded.
+        loaded_info = self._engine.get_model_info() if self._engine.is_loaded() else None
+        if (
+            refreshed
+            or loaded_info is None
+            or loaded_info.model_id != current[1]["ModelPackageArn"]
+        ):
             paths = self._loader.get_model_artifacts_paths()
             self._engine.load_model_artifacts(
                 model_path=paths["model"],

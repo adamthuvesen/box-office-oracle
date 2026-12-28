@@ -65,6 +65,12 @@ class MockScaler:
 class TestPredictionRequest:
     """Test cases for PredictionRequest validation."""
 
+    def test_unparseable_nested_actors_string_is_one_name(self, valid_prediction_payload):
+        """Nesting too deep for ``ast.literal_eval`` is a parse failure, not a crash."""
+        actors = "-" * 8000 + "1"
+        request = PredictionRequest(**valid_prediction_payload, actors=actors)
+        assert request.actors == [actors]
+
     def test_valid_request_minimal(self):
         """Test valid request with minimal required fields."""
         request_data = {
@@ -646,7 +652,7 @@ class TestPredictionEngine:
         assert len(response.prediction_interval_heuristic) == 2
         assert response.prediction_interval_heuristic[0] < response.prediction_interval_heuristic[1]
         assert response.processing_time_ms > 0
-        assert response.timestamp is not None
+        assert datetime.fromisoformat(response.timestamp).tzinfo is not None
 
     def test_predict_without_confidence(
         self,

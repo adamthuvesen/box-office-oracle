@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import tarfile
+from unittest.mock import MagicMock
 
 import numpy as np
 import pandas as pd
@@ -17,6 +18,7 @@ from box_office.ml.artifacts import (
 from box_office.ml.data_fingerprint import DataFingerprint
 from box_office.ml.metrics_models import CrossValidationResults, OofEvaluation
 from box_office.ml.model_metadata import LocalModelMetadata
+from box_office.orchestration.tasks import training_tasks
 from scripts import register_local_model as register
 
 
@@ -130,3 +132,41 @@ def test_provenance_metadata_marks_local_quota_blocked():
     assert meta["data_sha256"] == "ab" * 32
     # every value must be a str — CustomerMetadataProperties rejects non-strings.
     assert all(isinstance(v, str) for v in meta.values())
+
+
+@pytest.mark.parametrize("update_status", ["success", "error"])
+def test_main_reports_promotion_only_when_the_registry_accepts_it(
+    monkeypatch, tmp_path, caplog, update_status
+):
+    """The registry returns AWS failures as a status dict, it does not raise."""
+    registry = MagicMock()
+    registry.register_model_package.return_value = {"model_package_arn": "arn:pkg"}
+    registry.update_model_approval_status.return_value = {
+        "status": update_status,
+        "error": "AccessDenied",
+    }
+    registry_class = MagicMock(return_value=registry)
+    _write_artifacts(tmp_path)
+    (tmp_path / "cv_results.json").write_text("{}")
+    (tmp_path / "metadata.json").write_text("{}")
+    oof = OofEvaluation(oof_r2=0.6, oof_mae=1.0, oof_rmsle=1.0, num_oof_samples=1)
+    monkeypatch.setattr(register, "ARTIFACT_DIR", tmp_path)
+    monkeypatch.setattr(register, "AWSModelRegistry", registry_class)
+    monkeypatch.setattr(register, "CrossValidationResults", MagicMock())
+    monkeypatch.setattr(register, "LocalModelMetadata", MagicMock())
+    monkeypatch.setattr(register, "compute_oof_metrics", lambda *_: oof)
+    monkeypatch.setattr(register, "build_metrics", lambda *_: {})
+    monkeypatch.setattr(register, "provenance_metadata", lambda _: {})
+    monkeypatch.setattr(
+        training_tasks, "validate_model_for_promotion", lambda **_: {"promote": True}
+    )
+    monkeypatch.setattr("sys.argv", ["register_local_model.py", "--approved"])
+
+    with caplog.at_level("INFO"):
+        if update_status == "success":
+            register.main()
+        else:
+            with pytest.raises(SystemExit, match="AccessDenied"):
+                register.main()
+
+    assert ("PROMOTED to Approved" in caplog.text) == (update_status == "success")

@@ -259,7 +259,8 @@ def clean_budget_text(raw: str) -> str:
 _SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9}
 
 _RANGE_PATTERN = re.compile(
-    r"\$\s*([\d,]+(?:\.\d+)?)\s*[\u2013\u2014\u2212-]\s*\$?\s*([\d,]+(?:\.\d+)?)"
+    r"\$\s*([\d,]+(?:\.\d+)?)\s*(thousand|million|billion)?"
+    r"\s*[\u2013\u2014\u2212-]\s*\$?\s*([\d,]+(?:\.\d+)?)"
     r"\s*(thousand|million|billion)?",
     flags=re.IGNORECASE,
 )
@@ -285,11 +286,13 @@ def parse_usd_budget(cleaned: str) -> float | None:
         return None
 
     range_match = _RANGE_PATTERN.search(cleaned)
-    if range_match:
+    # "$20 million - 2005" is not a range: a scaled low end needs a scaled high end.
+    if range_match and (range_match.group(4) or not range_match.group(2)):
         low = float(range_match.group(1).replace(",", ""))
-        high = float(range_match.group(2).replace(",", ""))
-        scale = _SCALE.get((range_match.group(3) or "").lower(), 1.0)
-        value = (low + high) / 2 * scale
+        high = float(range_match.group(3).replace(",", ""))
+        high_scale = _SCALE.get((range_match.group(4) or "").lower(), 1.0)
+        low_scale = _SCALE.get((range_match.group(2) or "").lower(), high_scale)
+        value = (low * low_scale + high * high_scale) / 2
     else:
         single_match = _SINGLE_PATTERN.search(cleaned)
         if not single_match:
