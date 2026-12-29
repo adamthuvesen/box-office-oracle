@@ -2,152 +2,83 @@
 
 ![License](https://img.shields.io/github/license/adamthuvesen/box-office-oracle) ![Python](https://img.shields.io/badge/python-3.14%2B-blue)
 
-![Box Office Oracle web app](docs/assets/hero.jpg)
+Box Office Oracle estimates a film’s worldwide box-office gross before it opens. How much does knowing the genre, cast or history of a franchise add to a prediction based on production budget alone?
 
-An end-to-end MLOps pipeline predicting worldwide box-office revenue from TMDB and IMDb data. The model is an XGBoost regressor trained on ~6,080 movies (kept from 6,152 in the 1980-2026 dataset).
+The project takes that question from movie data to a working prediction service. A Prefect pipeline trains and evaluates an XGBoost model, registers it in SageMaker and makes approved versions available to AWS Lambda. A local Next.js app lets you explore past releases, compare predictions with actual grosses and try a film of your own.
 
-## Architecture
+## How the pipeline works
 
-Data flows from Snowflake through dbt into a scikit-learn feature pipeline, training an XGBoost model on SageMaker. Artifacts are tracked in SageMaker Model Registry and served via an AWS Lambda FastAPI container. Prefect orchestrates the runs; Terraform manages the infrastructure.
+Data collection runs separately from training. Once the source table is in Snowflake, [Prefect](box_office/orchestration/flows/ml_pipeline.py) coordinates staging, training and registration. [Terraform](infrastructure/terraform/) manages the AWS infrastructure.
 
-| Layer | Tech |
-| --- | --- |
-| **Warehouse** | Snowflake (`RAW` → `STAGING`) |
-| **Transform** | dbt-core + dbt-snowflake |
-| **Features** | scikit-learn `Pipeline`: pre-release raw columns → 52 engineered → 13 selected |
-| **Training** | XGBoost on SageMaker `ml.m5.large` |
-| **Registry** | SageMaker Model Registry (SHA256-verified) |
-| **Serving** | AWS Lambda (FastAPI + Mangum) |
-| **Orchestration** | Prefect |
-| **Infrastructure**| Terraform |
-| **CI/CD** | GitHub Actions (OIDC to AWS, key-pair to Snowflake) |
+1. **Build the catalog.** The [TMDB backfill](box_office/ingestion/tmdb_rich_backfill.py) collects film metadata, budgets and worldwide grosses. A [budget lookup](box_office/ingestion/wikipedia_budget_fill.py) uses IMDb IDs to find Wikipedia articles through Wikidata and fill gaps.
+2. **Prepare the training data.** The loader writes to Snowflake’s `RAW` schema. [dbt](transformations/) builds `STAGING.STG_BOX_OFFICE`. The pipeline separates the confirmation years and uploads training rows and log-transformed revenue to S3.
+3. **Train and evaluate.** SageMaker runs year-by-year validation in a custom training image. The final model records a fingerprint of its training data, including the row count, latest release date and content hash.
+4. **Register and promote.** New packages enter SageMaker Model Registry pending approval. The registry phase checks the configured R² threshold (0.55 by default) before promoting a model.
+5. **Serve predictions.** Lambda loads the latest approved package. The [loader](box_office/inference/app/model_loader.py) checks the schema version and verifies the artifact’s SHA-256 digest against registry metadata before deserialization. FastAPI and Mangum expose `POST /predict` for dollar estimates and `GET /model/info` for model details.
 
-**Scale:** Offline jobs assume Snowflake result sets and pandas DataFrames fit in memory (a few thousand rows). Scaling up would require chunked reads, unload-to-S3, or Snowpark—not larger `fetch_pandas_all()` pulls. The inference API runs `predict` in a worker thread to keep FastAPI responsive under concurrency.
+## What the model knows before release
 
-## Quick Start
+Training and serving share a [scikit-learn pipeline](box_office/ml/feature_pipeline/) and a [versioned set of inputs](box_office/ml/feature_pipeline/constants.py). The pipeline selects 13 of 52 engineered features for the v9 model. They draw on three kinds of information.
 
-The full pipeline needs private services — Snowflake, AWS, and TMDB
-credentials — and the repo ships no warehouse data or model artifacts. The
-checks run without any of them. They need Python 3.14 and Node 24 (`.python-version`, `.nvmrc`) with uv and pnpm:
+- **Film and release details** include budget, runtime, release year, genre and budget interactions with horror and comedy.
+- **Industry history** measures how often the lead actor and production company appear in the training data.
+- **Franchise history** includes the film’s IP tier, whether it follows an earlier release and the logged gross of earlier films in the same TMDB collection.
 
-```bash
-make install-dev    # dev, inference, and train extras
-make web-install    # web dependencies from the lockfile
-make check          # lint, types, import contracts, fast tests, web lanes
-make verify ARGS=all  # drive the app on synthetic fixtures
-make slow           # full suite, infra linters, dbt parse, web build
-```
+The film’s own gross, ratings, votes and popularity stay out of the inputs. A [leakage test](tests/ml/test_feature_leakage_guard.py) checks for forbidden field names and near-perfect correlations with the target on synthetic data. A [parity test](tests/inference/test_train_serve_parity.py) checks that the training and serving paths agree.
 
-The `train` extra holds Prefect, dbt, SageMaker, and Snowflake. The Lambda image installs only the `inference` extra.
+## How forecasts are evaluated
 
-Run the pipeline (requires AWS and Snowflake credentials in `.env`):
+The [backtest](box_office/ml/backtest.py) compares XGBoost with a regression on log budget. Each fold fits preprocessing and the model on earlier releases, then scores the next year. For example, the 2019 fold trains through 2018.
+
+- **Comparison.** The [annual report](box_office/ml/backtest_report.py) compares R² on log revenue and in dollars, plus rank correlation. Median absolute percentage error shows the typical size of a model miss.
+- **Time window.** The nine folds from 2015 through 2023 informed model selection. The [2024 and 2025 confirmation years](box_office/eval_windows.py) have already been used and are excluded from routine tuning.
+- **Coverage.** The default TMDB backfill excludes films grossing less than $5 million worldwide. Performance on that sample cannot establish accuracy for smaller releases. The repository includes the evaluation code but omits the private dataset and run reports.
+
+## Quick start
+
+Run the training and serving paths on synthetic movies without AWS, Snowflake or TMDB credentials. From the repository root, use Python 3.14, uv, Node 24, pnpm and Make.
 
 ```bash
-box-office-pipeline --environment dev
+make web-install
+make verify ARGS=all
 ```
 
-The pipeline runs dbt, writes the `STAGING` table, starts a SageMaker job, and writes to the model registry. Each of these steps spends money or writes to production, so each refuses until the caller passes the approval flag. The refusal message names the flag. Training needs a custom image: [docs/training-image.md](docs/training-image.md).
+The verifier installs the locked Python dependencies and works in a temporary copy. Look for four passes covering local training, FastAPI predictions, web data export and refusal of unapproved operations. It substitutes a local model for the registry download and leaves no catalog or model in your checkout.
 
-Run the inference API locally:
+- **For development**, run `make install-dev` to install the Python extras separately and `make check` for lint, types, import rules, fast tests and web checks.
+- **For the full suite**, run `make slow` to include infrastructure checks, dbt parsing and the web build.
+
+## Explore the web app
+
+The screening room combines a WebGL view of budget versus gross, a searchable poster catalog, box-office statistics and a model report card. Open a movie to compare its estimate with its actual gross, or try the prediction form at `/predict`.
+
+Follow the [web setup guide](web/README.md) to prepare the local catalog and trained artifacts. With those files and the web dependencies in place, run the following from the repository root.
 
 ```bash
-uv run uvicorn box_office.inference.app.main:app --reload
+make web-data
+pnpm --dir web dev
 ```
 
-## Features
+Visit [localhost:3000](http://localhost:3000). The form uses mock predictions unless both `INFERENCE_API_URL` and `INFERENCE_API_KEY` are set in `web/.env.local`.
 
-The pipeline expands pre-release raw columns into 52 engineered features (temporal
-windows, genre vectors, frequency-encoded industry signals, CPI-adjusted
-financials, safe budget interactions, and pre-release IP/franchise
-inputs), then selects 13 (`SELECTED_FEATURES`).
-The current contract excludes outcome-derived and post-release signals such as
-popularity scores, user ratings, ranking fields, and franchise scores derived
-from revenue. Revenue is log-transformed before training.
+## Run with private services
 
-Leakage guard: `tests/ml/test_feature_leakage_guard.py` fails the build if any feature
-correlates >0.99 with the log-target on synthetic data. It also blocks forbidden
-post-release field names from entering the feature contract.
+The cloud pipeline needs Snowflake key-pair authentication, AWS access, an S3 bucket and a [SageMaker training image](docs/training-image.md). Start with [the environment template](.env.example). TMDB collection also needs an API token.
 
-## Evaluation
+- **Warehouse access.** Use `BOX_OFFICE_LOADER` for RAW loads and `DBT_RUNNER` for staging and the pipeline. Reserve `ACCOUNTADMIN` for administration.
+- **Training.** The entry point is `uv run box-office-pipeline --environment dev`. Paid steps and production writes require explicit approval, even with the development environment selected.
+- **Local API.** With access to an approved registry package and its S3 artifacts, start FastAPI with `uv run uvicorn box_office.inference.app.main:app --reload`.
 
-On a leakage-free expanding-window backtest (each fold refits its preprocessor
-on train-year rows only), the pre-release model beats a log-budget baseline
-on log R² in every fold from 2015-2023. Pooled over 2015-2023 (1,159 movies):
-median APE 51.8%, mean log-R² 0.603. Sorted into the nine revenue classes
-standard in the box-office literature (flop to blockbuster), the model hits
-the exact class 33% of the time and lands within one class 70% of the time,
-out of sample.
+## Data sources
 
-## Configuration
-
-Settings are loaded from environment variables and a `.env` file via Pydantic,
-falling back to code defaults. Required variables:
-
-```text
-SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, SNOWFLAKE_DATABASE, SNOWFLAKE_WAREHOUSE
-SNOWFLAKE_SCHEMA_{RAW,STAGING}
-SNOWFLAKE_PRIVATE_KEY_PATH, SNOWFLAKE_ROLE
-AWS_REGION, SAGEMAKER_ROLE_ARN, AWS_S3_BUCKET
-SAGEMAKER_TRAINING_IMAGE_URI        # training only: docs/training-image.md
-TMDB_API_TOKEN
-```
-
-`SNOWFLAKE_ROLE` is a least-privilege role (`DBT_RUNNER` for the pipeline), not `ACCOUNTADMIN`.
-
-## Schema Versioning
-
-Every artifact carries a `feature_schema_version` in its registry metadata; the runtime
-pins `v9` (the 13-feature pre-release contract). A model with a different feature width is
-rejected at cold start with `FeatureSchemaVersionMismatch` rather than served with a silent
-shape mismatch; retraining is required. The same load path verifies a SHA256
-manifest against the artifact tarball *before* unpickling, so a bucket write can't turn into
-remote code execution.
-
-## Web App
-
-A local Next.js frontend under `web/` — "the screening room": a WebGL
-constellation of every movie, a poster explorer, box-office statistics, the
-model's backtest report card, and an interactive prediction oracle.
-
-```bash
-make web-data       # export gitignored JSON snapshots to web/data/ (local dataset, no Snowflake)
-pnpm --dir web install
-pnpm --dir web dev  # http://localhost:3000
-```
-
-The catalog comes from the local 1980-2026 parquet under
-`data/generated/tmdb/rich_backfill_1980_2026/`; poster/backdrop paths are
-already in it, so no TMDB API calls are made. Oracle predictions
-(`web/data/predictions.json`) come from `scripts/score_all_movies.py`. Live
-predictions on /predict need `INFERENCE_API_URL` and `INFERENCE_API_KEY` in
-`web/.env.local`; without them the app runs the oracle in mock mode.
-
-## Project Layout
-
-- **`box_office/orchestration/`**: Prefect flows
-- **`box_office/ml/`**: Feature engineering and backtesting
-- **`box_office/inference/`**: Lambda FastAPI app
-- **`transformations/`**: dbt models
-- **`infrastructure/terraform/`**: IaC
-- **`web/`**: Next.js frontend (local-only)
-- **[`docs/architecture.md`](docs/architecture.md)**: Architecture deep-dive
-- **[`docs/adr/`](docs/adr/)**: Decisions that are hard to reverse
-- **[`GLOSSARY.md`](GLOSSARY.md)**: The project's terms
-- **[`AGENTS.md`](AGENTS.md)**: Commands, layout, and enforced rules for AI coding agents
-
-## Tests
-
-```bash
-make check
-```
-
-The suite is hermetic — no AWS or Snowflake access required. It includes the leakage guard
-described above and an offline IAM-posture check (`tests/infrastructure/`) that parses the
-Terraform and dbt profiles to assert no `ACCOUNTADMIN`, no `SageMakerFullAccess`, and no IAM
-mutation from CI.
-
-## Data Sources & Attribution
+[The Movie Database (TMDB)](https://www.themoviedb.org/) supplies movie metadata and revenue for the backfill. The [data quality rules](box_office/movie_data_quality.py) also reference public Box Office Mojo figures.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
-Movie metadata is sourced from [The Movie Database (TMDB)](https://www.themoviedb.org/).
-Box office figures are sourced from public Box Office Mojo data.
+
+## Documentation
+
+- [Architecture](docs/architecture.md) traces the data flow, feature transformations, registry checks and scaling limits.
+- [Development guide](docs/development.md) covers local checks, Snowflake roles and approval requirements.
+- [Script guide](scripts/README.md) explains how to prepare a training frame, fit locally and score the catalog.
+- [Web app](web/README.md) walks through the screening room, data snapshots and live prediction setup.
+- [Decision log](docs/adr/) records the reasoning behind key engineering choices.

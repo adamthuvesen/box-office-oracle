@@ -4,6 +4,10 @@ The screening room: a local Next.js app that puts a face on the ML pipeline.
 Every visualization follows one dichotomy — **warm amber light is reality**
 (actual grosses), **cool cyan light is the machine** (predictions).
 
+![The screening room opening scene with a field of films plotted by budget and gross](../docs/assets/hero.jpg)
+
+The opening scene shows an earlier catalog snapshot. The film count and total gross change with the local export.
+
 ## Pages
 
 - `/` — the Constellation: ~6,100 movies (1980–2026) as WebGL particles in a
@@ -18,9 +22,14 @@ Every visualization follows one dichotomy — **warm amber light is reality**
 
 ## Run
 
-Node 24 (`.nvmrc`) and pnpm. Run these from the repo root.
+Use Python 3.14 with uv and Node 24 with pnpm. Run commands from the repository root.
+
+The catalog and model artifacts are local. The exporter expects `data/generated/tmdb/rich_backfill_1980_2026/tmdb_budget_wikipedia_5m_1980_2026.parquet`. With the prepared source data, run [prepare_training_frame.py](../scripts/prepare_training_frame.py) and [train_local.py](../scripts/train_local.py) first to generate the training frame and `artifacts/local/`. See the [script guide](../scripts/README.md) for the processing order.
+
+`make web-data` runs [score_all_movies.py](../scripts/score_all_movies.py) before exporting the catalog. For evaluation rows it uses predictions from a model trained on earlier years. Other rows use the final model. Only the out-of-sample results measure how well the model predicted unseen releases.
 
 ```bash
+make install-dev    # Python dependencies for scoring and export
 make web-data       # export gitignored data snapshots to web/data/
                     # (reads the local 1980-2026 parquet; no Snowflake, no TMDB API)
 make web-install    # pnpm install --frozen-lockfile

@@ -8,17 +8,17 @@ Production ML system for box office prediction. Snowflake → dbt → feature en
 | Layer               | Tool                         | Notes                                                                                                               |
 | ------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Data warehouse      | Snowflake                    | RAW → STAGING schemas                                                                                               |
-| Transformations     | dbt-core + dbt-snowflake     | `[transformations/](../transformations/)`                                                                           |
+| Transformations     | dbt-core + dbt-snowflake     | [transformations/](../transformations/)                                                                           |
 | Feature engineering | scikit-learn + pandas        | Single `Pipeline` built by [`box_office/ml/feature_pipeline/`](../box_office/ml/feature_pipeline/)                 |
 | Training            | XGBoost on SageMaker         | `ml.m5.large`, time-series CV, custom image ([training-image.md](training-image.md))                               |
-| Model registry      | AWS SageMaker Model Registry | manual approval gate at R² ≥ 0.55                                                                                   |
-| Inference           | Lambda (container image)     | `[box_office/inference/](../box_office/inference)`                                                                  |
+| Model registry      | AWS SageMaker Model Registry | automatic promotion check at R² ≥ 0.55 by default                                                                                   |
+| Inference           | Lambda (container image)     | [box_office/inference/](../box_office/inference)                                                                  |
 | Orchestration       | Prefect                      | Three-phase flow in [`box_office/orchestration/flows/ml_pipeline.py`](../box_office/orchestration/flows/ml_pipeline.py) |
-| Infra               | Terraform                    | `[infrastructure/terraform/](../infrastructure/terraform)`                                                          |
+| Infra               | Terraform                    | [infrastructure/terraform/](../infrastructure/terraform)                                                          |
 | CI/CD               | GitHub Actions               | OIDC → AWS, key-pair → Snowflake                                                                                    |
 
 
-Operational cost: ~$50/month. Training run: 2-5 min on ~6,080 movies (kept from 6,152 in the 1980-2026 dataset). The backtest (see [`box_office/ml/backtest.py`](../box_office/ml/backtest.py)) beats a log-budget baseline on log R² in every fold from 2015-2023 (headline numbers in [README.md](../README.md)).
+The [backtest](../box_office/ml/backtest.py) compares XGBoost with a log-budget baseline on matching release years. Detailed run reports stay in the local, gitignored `docs/internal/` directory.
 
 ## Data flow
 
@@ -46,7 +46,7 @@ ingestion (TMDB/IMDb) → Snowflake RAW
 
 ## Pipeline (three phases)
 
-`[box_office/orchestration/flows/ml_pipeline.py](../box_office/orchestration/flows/ml_pipeline.py)` delegates to phase modules:
+[box_office/orchestration/flows/ml_pipeline.py](../box_office/orchestration/flows/ml_pipeline.py) delegates to phase modules:
 
 | Phase | Module | Responsibility |
 | ----- | ------ | -------------- |
@@ -83,9 +83,9 @@ Fold 2: Train on <2016, evaluate on 2016
 Fold 9: Train on <2023, evaluate on 2023
 ```
 
-The year windows live in [`box_office/eval_windows.py`](../box_office/eval_windows.py): eval years 2015-2023 for iteration on both the local and the cloud path, and 2024-2025 as the spent confirmation set. A CV window that reaches 2024 refuses to run unless the caller burns the holdout on purpose. Hyperparameters live in `ModelHyperparameters` ([`box_office/config.py`](../box_office/config.py)): `n_estimators=1500`, `learning_rate=0.04`, `max_depth=4`, `min_child_weight=2`, `reg_lambda=0.2`, early stopping at 50 rounds. Both paths fit the final model with `fit_final_model` ([`box_office/ml/model.py`](../box_office/ml/model.py)) and record a data fingerprint (rows, latest release date, content hash) in the model metadata; the Lambda loader logs it and `/model/info` returns it. Targets are log-transformed for stability — model.py exposes the loss as `rmse_on_log_scale`, deliberately not as `root_mean_squared_log_error` (it's the RMSE of `log(y)`, not `RMSLE`).
+The year windows live in [`box_office/eval_windows.py`](../box_office/eval_windows.py): eval years 2015-2023 for iteration on both the local and the cloud path, and 2024-2025 as the spent confirmation set. A CV window that reaches 2024 refuses to run unless the caller burns the holdout on purpose. Hyperparameters live in `ModelHyperparameters` ([`box_office/config.py`](../box_office/config.py)): `n_estimators=1500`, `learning_rate=0.04`, `max_depth=4`, `min_child_weight=2`, `reg_lambda=0.2`, early stopping at 50 rounds. Both paths fit the final model with `fit_final_model` ([`box_office/ml/model.py`](../box_office/ml/model.py)) and record a data fingerprint (rows, latest release date, content hash) in the model metadata; the Lambda loader logs it and `/model/info` returns it. Targets are log-transformed for stability — model.py exposes the loss as `rmse_on_log_scale`, deliberately not as `root_mean_squared_log_error` (it's the RMSE of `log1p(y)`, not `RMSLE`).
 
-Each fold reports both **dollar-space R²** and **median APE** alongside the log-space loss. The per-fold output is merged with a `LogBudgetBaseline` (revenue ≈ a · budget^b, fit on the same training window) by `box_office.ml.backtest_report` to produce the final per-year table the README quotes.
+Each fold reports both **dollar-space R²** and **median APE** alongside the log-space loss. The per-fold output is merged with a `LogBudgetBaseline` (revenue ≈ a · budget^b, fit on the same training window) by `box_office.ml.backtest_report` to produce a per-year comparison.
 
 A failed fold fails the run: the loop raises `CrossValidationFailed` with `__cause__` chained to the fold's exception, because a partial CV scores a different window.
 
@@ -98,7 +98,7 @@ Production model lifecycle:
 3. **Promotion** — automated approval if validation passes
 4. **Production** — Lambda loads latest `Approved` package on cold start
 
-Each registration writes a SHA256 manifest of the artifact tarball into `CustomerMetadataProperties`. The inference loader verifies the SHA256 against the manifest **before** any `pickle.load` / `joblib.load` — closing the bucket-write → RCE surface. The same metadata carries `feature_schema_version`; the loader rejects artifacts whose version doesn't match the runtime (currently `v9`) with a `FeatureSchemaVersionMismatch` exception.
+Each registration writes a SHA256 manifest of the artifact tarball into `CustomerMetadataProperties`. The inference loader verifies the SHA256 against the manifest **before** any `pickle.load` / `joblib.load`. The same metadata carries `feature_schema_version`; the loader rejects artifacts whose version doesn't match the runtime (currently `v9`) with a `FeatureSchemaVersionMismatch` exception.
 
 ## Snowflake schema
 
@@ -132,7 +132,7 @@ Ownership and grants are reconciled by an idempotent script — `scripts/snowfla
 2. `.env`
 3. Defaults declared on the model
 
-The `config` singleton exposes nested *frozen-dataclass* views (`config.aws`, `config.snowflake`, `config.model`) so call sites read like `config.x.y.z` — but the underlying source of truth is the flat `Settings` model, not a bespoke proxy. `tests/test_config.py::test_every_documented_env_var_is_known` keeps the README env-var table honest.
+The `config` singleton exposes nested *frozen-dataclass* views (`config.aws`, `config.snowflake`, `config.model`) so call sites read like `config.x.y.z` — but the underlying source of truth is the flat `Settings` model, not a bespoke proxy. `tests/test_config.py::test_every_documented_env_var_is_known` checks that documented variable names are recognized.
 
 ```python
 from box_office.config import config
@@ -146,7 +146,7 @@ config.model.hyperparameters.n_estimators  # 1500
 
 ## Inference
 
-Lambda container (`[infrastructure/docker/inference/Dockerfile](../infrastructure/docker/inference/Dockerfile)`) installs only the locked `inference` extra, never `train`, and loads the latest approved model from the registry, verifies SHA256 against the manifest, then serves predictions via FastAPI + Mangum at the Function URL.
+Lambda container ([infrastructure/docker/inference/Dockerfile](../infrastructure/docker/inference/Dockerfile)) installs only the locked `inference` extra, never `train`, and loads the latest approved model from the registry, verifies SHA256 against the manifest, then serves predictions via FastAPI + Mangum at the Function URL.
 
 Cold-start budget includes one `describe_model_package`, one S3 download, one SHA256 verify, one tar extract (with the `data` filter), and joblib loads of model + preprocessor + scaler. Warm invocations skip everything via the process-local `_extracted_artifacts_cache` dict.
 
