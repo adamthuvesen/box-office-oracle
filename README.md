@@ -6,6 +6,10 @@ Box Office Oracle estimates a film’s worldwide box-office gross before it open
 
 The project takes that question from movie data to a working prediction service. A Prefect pipeline trains and evaluates an XGBoost model, registers it in SageMaker and makes approved versions available to AWS Lambda. A local Next.js app lets you explore past releases, compare predictions with actual grosses and try a film of your own.
 
+## Local research forecast
+
+Run `make forecast` with the private snapshot to reproduce the **screened four-week forecast**. Use `make forecast-check` to verify every prediction. [Inputs and limits](docs/screened-forecast.md) explain the archived base estimates and evidence rules. The registry and web service follow the separate v9 path below.
+
 ## How the pipeline works
 
 Data collection runs separately from training. Once the source table is in Snowflake, [Prefect](box_office/orchestration/flows/ml_pipeline.py) coordinates staging, training and registration. [Terraform](infrastructure/terraform/) manages the AWS infrastructure.

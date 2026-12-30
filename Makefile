@@ -1,6 +1,6 @@
 VERIFY_SKILL := .agents/skills/verify-box-office-oracle
 
-.PHONY: help check fix verify slow install install-dev test test-unit test-integration test-inference-lean training-image lint format clean docker-build docker-test setup datasets web-data web-install web-build
+.PHONY: help check fix verify slow install install-dev test test-unit test-integration test-inference-lean training-image lint format clean forecast forecast-check docker-build docker-test setup datasets web-data web-install web-build
 
 help: ## Show this help message
 	@echo "Available commands:"
@@ -66,16 +66,16 @@ format: install-dev ## Format code with ruff
 format-check: install-dev ## Check formatting without making changes
 	uv run ruff format --check box_office tests scripts $(VERIFY_SKILL) $(VERIFY_SKILL)/verify
 
-clean: ## Clean build artifacts and caches
-	rm -rf .pytest_cache
-	rm -rf .mypy_cache
-	rm -rf .coverage
-	rm -rf htmlcov
-	rm -rf dist
-	rm -rf build
-	rm -rf *.egg-info
-	find . -type d -name __pycache__ -exec rm -r {} +
-	find . -type f -name "*.pyc" -delete
+forecast: setup ## Replay the screened four-week model on private local inputs
+	@uv run --no-sync python -m scripts.screened_forecast
+
+forecast-check: setup ## Verify every local forecast against the frozen research reference
+	@uv run --no-sync python -m scripts.screened_forecast --check
+
+clean: ## Remove local Python caches and builds, preserving datasets, research and environments
+	@rm -rf -- .pytest_cache .mypy_cache .ruff_cache .import_linter_cache .coverage htmlcov dist build box_office_oracle.egg-info
+	@find box_office scripts tests $(VERIFY_SKILL) -type d -name __pycache__ -prune -exec rm -rf -- {} +
+	@find box_office scripts tests $(VERIFY_SKILL) -type f -name '*.py[co]' -delete
 
 docker-build: ## Build Docker image for inference
 	docker build \
