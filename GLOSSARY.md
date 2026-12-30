@@ -64,6 +64,9 @@ The 15 genres in `GENRE_VOCABULARY` (`box_office/ml/feature_pipeline/constants.p
 A named combination of genres, such as `SciFi_Blockbuster`, from `_SUPER_GENRE_RULES`. The model reads it as `SUPER_GENRE_ENCODED`.
 _Avoid_: Genre group
 
+**Screened four-week forecast**
+The local worldwide forecast that adjusts a historical base estimate using eligible campaign evidence and readership relative to earlier comparable films. See [the input contract](docs/screened-forecast.md).
+
 ## Name drift (code not renamed)
 
 - Gross: `worldwide_gross` (lowercase) and `WORLDWIDE_GROSS` (training frame) name the same quantity. `gross_usd` is the same quantity as a parameter in `target.py`.

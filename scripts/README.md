@@ -2,6 +2,10 @@
 
 Entry points invoked as `uv run python scripts/<name>.py`. They stay flat because tests import them as the `scripts` package; this table says what each one is for.
 
+## Local research
+
+`make forecast` runs [screened_forecast.py](screened_forecast.py) offline. [Input contract](../docs/screened-forecast.md) · [Decision](../docs/adr/0004-screened-research-forecast.md)
+
 ## Dataset pipeline (local canonical dataset → training frame)
 
 Roughly in dependency order. Commands that spend money or write to production refuse without the approval flag; see [docs/development.md](../docs/development.md).
