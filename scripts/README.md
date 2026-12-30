@@ -4,7 +4,7 @@ Entry points invoked as `uv run python scripts/<name>.py`. They stay flat becaus
 
 ## Local research
 
-`make forecast` runs [screened_forecast.py](screened_forecast.py) offline. [Input contract](../docs/screened-forecast.md) · [Decision](../docs/adr/0004-screened-research-forecast.md)
+`make forecast-early` fits an early franchise forecast. Both that command and `make forecast` run [screened_forecast.py](screened_forecast.py) offline. [Input contract](../docs/screened-forecast.md) · [Decision](../docs/adr/0004-screened-research-forecast.md)
 
 ## Dataset pipeline (local canonical dataset → training frame)
 
