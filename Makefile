@@ -1,6 +1,6 @@
 VERIFY_SKILL := .agents/skills/verify-box-office-oracle
 
-.PHONY: help check fix verify slow install install-dev test test-unit test-integration test-inference-lean training-image lint format clean forecast forecast-check docker-build docker-test setup datasets web-data web-install web-build
+.PHONY: help check fix verify slow install install-dev test test-unit test-integration test-inference-lean training-image lint format clean forecast forecast-early forecast-check docker-build docker-test setup datasets web-data web-install web-build
 
 help: ## Show this help message
 	@echo "Available commands:"
@@ -68,6 +68,9 @@ format-check: install-dev ## Check formatting without making changes
 
 forecast: setup ## Replay the screened four-week model on private local inputs
 	@uv run --no-sync python -m scripts.screened_forecast
+
+forecast-early: setup ## Forecast commercial sequels before runtime is available
+	@uv run --no-sync python -m scripts.screened_forecast --early
 
 forecast-check: setup ## Verify every local forecast against the frozen research reference
 	@uv run --no-sync python -m scripts.screened_forecast --check

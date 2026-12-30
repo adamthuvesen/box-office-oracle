@@ -8,6 +8,8 @@ The project takes that question from movie data to a working prediction service.
 
 ## Local research forecast
 
+For commercial sequels with unknown runtime, run `make forecast-early` with the [early forecast inputs](docs/screened-forecast.md#before-runtime-is-known).
+
 Run `make forecast` with the private snapshot to reproduce the **screened four-week forecast**. Use `make forecast-check` to verify every prediction. [Inputs and limits](docs/screened-forecast.md) explain the archived base estimates and evidence rules. The registry and web service follow the separate v9 path below.
 
 ## How the pipeline works
