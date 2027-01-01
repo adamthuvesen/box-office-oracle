@@ -1,10 +1,15 @@
 VERIFY_SKILL := .agents/skills/verify-box-office-oracle
 
-.PHONY: help check fix verify slow install install-dev test test-unit test-integration test-inference-lean training-image lint format clean forecast forecast-early forecast-check docker-build docker-test setup datasets web-data web-install web-build
+.PHONY: hooks help check fix verify slow install install-dev test test-unit test-integration test-inference-lean training-image lint format clean forecast forecast-early forecast-check docker-build docker-test setup datasets web-data web-install web-build
 
 help: ## Show this help message
 	@echo "Available commands:"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
+
+hooks: ## Enable the lightweight Git hooks in this clone
+	@test -x .venv/bin/pre-commit || { echo "Run make install-dev first"; exit 1; }
+	@case "$$(git config --get core.hooksPath)" in ""|.githooks) ;; *) echo "Existing hooksPath, install manually"; exit 1;; esac
+	@git config --local core.hooksPath .githooks
 
 check: setup ## Fast gate: locked sync, ruff, basedpyright, import contracts, fast tests, web lint/format/typecheck/tests (CI runs this)
 	@scripts/check.sh

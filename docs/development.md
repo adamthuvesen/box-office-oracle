@@ -54,10 +54,11 @@ uv run pytest tests/orchestration/test_pipeline_failure_semantics.py -v
 
 ## Commands
 
-Python 3.14 (`.python-version`) and Node 24 (`.nvmrc`). Install uv and pnpm first.
+Python 3.14 (`.python-version`) and Node 24.22.3 (`web/.nvmrc`). Install uv and pnpm first.
 
 ```bash
 make install-dev      # dev, inference, and train extras (locked)
+make hooks            # opt in once per clone after install-dev
 make web-install      # web dependencies from the lockfile
 make check            # the fast gate: ruff, basedpyright, import contracts, fast tests, web lint/format/types/tests
 make fix              # ruff --fix, ruff format, regenerate the web contract, oxfmt
@@ -73,3 +74,7 @@ cd transformations && uv run dbt build --select staging --profiles-dir=.
 ```
 
 The `train` extra holds Prefect, dbt, SageMaker, and Snowflake. The Lambda image installs only `.[inference]`, and `test-inference-lean` checks that closure.
+
+Git checks staged files, private paths and rule references before commit. Pushes run focused tests for changed forecast or model paths. CI repeats the fast gate and exercises every synthetic workflow, including a deliberate prediction error. Use `make verify ARGS=forward` to try the [ledger](forward.md) without a private snapshot.
+
+Keep one reproducible entry point per workflow. Keep exploratory runs and metrics in `docs/internal/`. For a retained experiment, commit the smallest replayable method and a synthetic regression case. A promising backtest alone never changes a published estimate.

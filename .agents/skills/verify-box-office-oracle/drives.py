@@ -2,6 +2,7 @@
 
 import csv
 import json
+import math
 import shutil
 import sys
 from collections.abc import Callable
@@ -152,12 +153,17 @@ def serve(s: Session) -> str:
     predict = answers["predict"]
     s.check(
         predict["status"] == 200,
-        PREDICTION_NOT_POSITIVE,
+        "prediction-http-error",
         f"predict answered {predict['status']}: {predict['body']}",
     )
     value = predict["body"].get("prediction")
     s.check(
-        isinstance(value, int | float) and value > 0,
+        type(value) in (int, float) and math.isfinite(value) and value != 0,
+        "prediction-invalid",
+        f"prediction was {value!r}",
+    )
+    s.check(
+        value > 0,
         PREDICTION_NOT_POSITIVE,
         f"prediction was {value!r}",
     )

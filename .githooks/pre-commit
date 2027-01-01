@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+test -x .venv/bin/pre-commit || { echo "Run make install-dev in this checkout first." >&2; exit 1; }
+exec .venv/bin/pre-commit hook-impl --hook-type "${0##*/}" --hook-dir .githooks -- "$@"

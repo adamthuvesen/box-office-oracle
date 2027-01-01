@@ -6,7 +6,7 @@ Entry points invoked as `uv run python scripts/<name>.py`. They stay flat becaus
 
 `make forecast-early` fits an early franchise forecast. Both that command and `make forecast` run [screened_forecast.py](screened_forecast.py) offline. [Input contract](../docs/screened-forecast.md) · [Decision](../docs/adr/0004-screened-research-forecast.md)
 
-Run research commands from the repository root with `uv run --no-sync python -m scripts.<module>`. The last three modules below provide helpers for private collectors and review scripts. Keep source files and reported metrics in `docs/internal/`.
+Run research commands from the repository root with `uv run --no-sync python -m scripts.<module>`. Keep source files and reported metrics in `docs/internal/`.
 
 | Module | Purpose |
 | --- | --- |
@@ -17,6 +17,7 @@ Run research commands from the repository root with `uv run --no-sync python -m 
 | `anchor_forecast.py` | Replay [anchored follow-up estimates](../docs/adr/0010-anchored-forecasts.md) separately from four-week updates |
 | `track_releases.py` | Preserve a [release snapshot](../docs/adr/0015-release-snapshots.md) from dated local sources |
 | `screen_worldwide.py` | Screen worldwide totals for conflicting evidence |
+| `forward.py` | [Replay the forecast ledger](../docs/forward.md), capture a reviewed checkpoint or record a verified outcome |
 | `forecast_checkpoints.py` | Calculate independent readership trials from dated local evidence |
 | `forecast_ledger.py` | Enforce issue windows, preserve original entries and validate reviewed outcomes |
 

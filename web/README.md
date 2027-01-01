@@ -67,7 +67,7 @@ After installing the web dependencies, run `pnpm --dir web dev --hostname 127.0.
 
 ## Screening room setup
 
-Use Python 3.14 with uv and Node 24 with pnpm. Run commands from the repository root.
+Use Python 3.14 with uv and Node 24.22.3 with pnpm. Run commands from the repository root.
 
 The catalog and model artifacts are local. The exporter expects `data/generated/tmdb/rich_backfill_1980_2026/tmdb_budget_wikipedia_5m_1980_2026.parquet`. With the prepared source data, run [prepare_training_frame.py](../scripts/prepare_training_frame.py) and [train_local.py](../scripts/train_local.py) first to generate the training frame and `artifacts/local/`. See the [script guide](../scripts/README.md) for the processing order.
 
@@ -78,7 +78,7 @@ make install-dev    # Python dependencies for scoring and export
 make web-data       # export gitignored data snapshots to web/data/
                     # (reads the local 1980-2026 parquet; no Snowflake, no TMDB API)
 make web-install    # pnpm install --frozen-lockfile
-pnpm --dir web dev  # http://localhost:3000
+pnpm --dir web dev --hostname 127.0.0.1  # http://127.0.0.1:3000
 make web-build      # type-check + production build
 ```
 
