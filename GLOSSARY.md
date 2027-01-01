@@ -110,3 +110,12 @@ An [offline comparison](docs/adr/0014-four-week-signals.md) of adjustments for r
 
 **Release snapshot**
 A [dated research record](docs/adr/0015-release-snapshots.md) of what was observed for upcoming films. Each source retains its own measurement date. The time of collection is the earliest time the snapshot can be used in a prospective test.
+
+**Release relationship**
+The [offline review](docs/adr/0016-release-relationships.md) of how one release follows another. Its primary label is direct sequel, spin-off, reboot, legacy sequel, crossover or live-action adaptation. Secondary labels preserve overlap. An origin or unresolved title receives no adjustment. A relationship alone does not establish an eligible financial comparison.
+
+**Direct momentum**
+A [research adjustment](docs/adr/0017-continuation-comparisons.md) based on the change in worldwide theatrical gross between two earlier releases. Both the upcoming film and its predecessor require a verified direct link. A gap in that chain leaves this adjustment inactive.
+
+**Breakout and collapse**
+[Research outcomes](docs/adr/0018-forecast-tails.md) relative to an early worldwide forecast. A breakout earns at least 1.5 times the forecast. A collapse earns at most two thirds. Neither term indicates profitability.
