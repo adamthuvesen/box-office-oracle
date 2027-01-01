@@ -107,3 +107,6 @@ A [four-week research comparison](docs/adr/0013-four-week-specialists.md) that r
 
 **Four-week signal pool**
 An [offline comparison](docs/adr/0014-four-week-signals.md) of adjustments for release plans, audience interest, franchise links and production cost or promotion evidence. The pool averages active corrections to the same forecast on the log scale. Unobserved and neutral adjustments abstain.
+
+**Release snapshot**
+A [dated research record](docs/adr/0015-release-snapshots.md) of what was observed for upcoming films. Each source retains its own measurement date. The time of collection is the earliest time the snapshot can be used in a prospective test.

@@ -57,3 +57,4 @@ Both run via `make web-data`.
 | `demand_forecast.py` | Replay [current-film attention](../docs/adr/0008-audience-demand.md) against frozen research forecasts |
 | `search_replay.py` | Compare [web and YouTube search](../docs/adr/0009-search-interest.md) against fixed research forecasts |
 | `anchor_forecast.py` | Replay [anchored follow-up estimates](../docs/adr/0010-anchored-forecasts.md) separately from four-week updates |
+| `track_releases.py` | Preserve a [release snapshot](../docs/adr/0015-release-snapshots.md) from dated local sources |
