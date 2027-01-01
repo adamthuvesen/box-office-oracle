@@ -44,6 +44,9 @@ Prove user-facing changes with the `verify-box-office-oracle` skill in `.agents/
 | The web predict contract is generated from the Pydantic models | `tests/scripts/test_generate_web_contract.py::test_committed_web_contract_is_current` |
 | Snowflake identifiers are validated before use in SQL | `box_office/utils/snowflake_loader.py::validate_sql_identifier`, `tests/utils/test_snowflake_loader.py::test_validate_sql_identifier_rejects_unsafe_names` |
 | Terraform IAM stays scoped (no SageMaker full access, no IAM mutation, scoped PassRole) | `infrastructure/checkov/box_office_iam_checks.py::NoSageMakerFullAccess`, `infrastructure/checkov/box_office_iam_checks.py::NoIamMutationActions`, `infrastructure/checkov/box_office_iam_checks.py::PassRoleIsScoped` |
+| Reviewed outcomes preserve issued forecasts and exclude expired updates | `tests/scripts/test_forward.py::test_late_capture_cannot_backfill_or_change_base` |
+| Forecast inputs are unique and frozen before scoring | `tests/scripts/test_forward.py::test_duplicate_and_input_drift_fail_before_output` |
+| Tail adjustments exclude recent evaluation outcomes | `tests/ml/test_demand_risk.py::test_late_years_are_never_training_data` |
 | Env files, keys, and certificates stay out of git | `.gitignore::.env`, `.gitignore::*.pem` |
 
 ## Limits code cannot enforce

@@ -1,5 +1,6 @@
-"""The four drives. Each returns a one-line detail on success and raises DriveFailure otherwise."""
+"""Verification drives. Each returns a one-line detail on success and raises DriveFailure otherwise."""
 
+import csv
 import json
 import shutil
 import sys
@@ -269,6 +270,42 @@ def spend_refusal(s: Session) -> str:
     return f"{len(SPEND_ENTRY_POINTS)} entry points refused, no tripwire hit"
 
 
+def forward(s: Session) -> str:
+    """Issue windows are in the past so a capture must leave them empty."""
+    root = s.copy / "docs/internal/forward"
+    s.run("forward", "snapshot", [PYTHON, "-m", "tests.forecast_fixture", str(root)])
+    command = [PYTHON, "-m", "scripts.forward"]
+    s.run("forward", "late", [*command, "--capture", "Q1"])
+    with (root / "schedule.csv").open() as stream:
+        row = next(csv.DictReader(stream))
+    s.check(
+        row["d28"] == "missed" and not list(root.glob("Q1-*.json")),
+        "late-issue",
+        "Expired lead was not recorded as missed",
+    )
+    s.run(
+        "forward",
+        "review",
+        [
+            *command,
+            "--reviewed-closed-worldwide-original-run",
+            "Q1",
+            "2010-01-01",
+            "120",
+            "https://one.example",
+            "https://two.example",
+        ],
+    )
+    with (root / "scores.csv").open() as stream:
+        trial = next(r for r in csv.DictReader(stream) if r["arm"] == "risk")
+    s.check(
+        (trial["error"], trial["baseline_error"]) == ("25", "20"),
+        "trial-score",
+        "Changed comparator or wrong absolute error",
+    )
+    return "expired capture skipped and a reviewed outcome scored against the original estimate"
+
+
 DRIVES: dict[str, Drive] = {
     drive.name: drive
     for drive in (
@@ -305,6 +342,19 @@ DRIVES: dict[str, Drive] = {
                 "web/",
             ),
             web_data,
+        ),
+        Drive(
+            "forward",
+            "late capture stays missing and verified results retain the baseline",
+            (
+                "scripts/forecast_",
+                "scripts/forward.py",
+                "scripts/track_releases.py",
+                "box_office/ingestion/wikimedia_pageviews.py",
+                "box_office/ml/demand_risk.py",
+                "tests/forecast_fixture.py",
+            ),
+            forward,
         ),
         Drive(
             "spend-refusal",

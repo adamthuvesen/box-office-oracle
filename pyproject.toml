@@ -196,6 +196,7 @@ forbidden_modules = ["requests", "httpx", "urllib.request", "http.client", "sock
 allow_indirect_imports = true
 ignore_imports = [
     "box_office.ingestion.curated_movies -> requests",
+    "box_office.ingestion.wikimedia_pageviews -> requests",
     "box_office.ingestion.wikipedia_budget_fill -> requests",
     "box_office.ingestion.tmdb_rich_backfill -> requests",
     "scripts.export_web_data -> requests",

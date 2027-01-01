@@ -8,7 +8,9 @@ import re
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from statistics import median
-from urllib.parse import quote, urlsplit
+from urllib.parse import urlsplit
+
+from box_office.ingestion.wikimedia_pageviews import page_url
 
 type Row = dict[str, str]
 
@@ -49,15 +51,6 @@ def fraction(row: Row, numerator: str, denominator: str) -> float | None:
     if a and b and int(a) > int(b):
         raise ValueError(f"{numerator} exceeds {denominator}")
     return int(a) / int(b) if a and b and int(b) > 0 else None
-
-
-def page_url(article: str, end: date) -> str:
-    slug = quote(article.replace(" ", "_"), safe="")
-    start = end - timedelta(days=41)
-    return (
-        "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/"
-        f"en.wikipedia.org/all-access/user/{slug}/daily/{start:%Y%m%d}/{end:%Y%m%d}"
-    )
 
 
 def traffic(cache: Path, article: str, end: date, now: datetime) -> dict[str, object]:

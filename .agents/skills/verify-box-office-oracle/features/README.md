@@ -44,3 +44,4 @@ Every drive writes a manifest block and per-command JSON in the run directory. A
 | Serving | [serve.md](serve.md) | `POST /predict`, `GET /model/info` | |
 | Web data | [web-data.md](web-data.md) | `scripts/score_all_movies.py`, `scripts/export_web_data.py`, `scripts/generate_web_contract.py` | |
 | Spend refusal | [spend-refusal.md](spend-refusal.md) | `box-office-pipeline`, `scripts/load_dataset_to_snowflake.py`, `scripts/apply_snowflake_grants.py`, `scripts/register_local_model.py`, `make training-image` | |
+| Forward ledger | [Input contract](../../../../docs/forward.md) | `python -m scripts.forward` | |
