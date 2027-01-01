@@ -9,7 +9,7 @@ const EASE_ENTER = [0.22, 1, 0.36, 1] as const;
 const W = 640;
 const H = 170;
 const PAD_L = 40;
-const PAD_R = 18;
+const PAD_R = 34;
 const AXIS_Y = 130;
 const SRC = { x: 12, y: 30 };
 const TICKS = [1e6, 1e7, 1e8, 1e9];
@@ -74,9 +74,9 @@ export function ProjectorBeam({ prediction, lower, upper }: ProjectorBeamProps) 
           />
           <text
             x={x(t)}
-            y={AXIS_Y + 19}
+            y={AXIS_Y + 27}
             textAnchor="middle"
-            fontSize={11}
+            fontSize={20}
             className="fill-dim font-mono"
           >
             {dollarsCompact(t)}
@@ -91,7 +91,7 @@ export function ProjectorBeam({ prediction, lower, upper }: ProjectorBeamProps) 
 
       {/* Interval bounds */}
       <IntervalLabel xPos={lowerX} value={lower} />
-      <IntervalLabel xPos={upperX} value={upper} />
+      <IntervalLabel xPos={upperX} value={upper} elevated />
 
       {/* The prediction: a bright dot with a soft glow */}
       <motion.circle
@@ -159,14 +159,22 @@ function BeamCone({ lowerX, upperX, predX }: { lowerX: number; upperX: number; p
 }
 
 /** Bound label; anchors flip near the edges so text never leaves the viewBox. */
-function IntervalLabel({ xPos, value }: { xPos: number; value: number }) {
-  const anchor = xPos < 60 ? "start" : xPos > W - 60 ? "end" : "middle";
+function IntervalLabel({
+  xPos,
+  value,
+  elevated,
+}: {
+  xPos: number;
+  value: number;
+  elevated?: boolean;
+}) {
+  const anchor = xPos < 75 ? "start" : xPos > W - 75 ? "end" : "middle";
   return (
     <motion.text
       x={xPos}
-      y={AXIS_Y - 10}
+      y={AXIS_Y - (elevated ? 42 : 14)}
       textAnchor={anchor}
-      fontSize={11}
+      fontSize={20}
       className="fill-predicted font-mono"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

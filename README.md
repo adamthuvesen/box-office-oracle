@@ -56,7 +56,9 @@ The verifier installs the locked Python dependencies and works in a temporary co
 
 ## Explore the web app
 
-The screening room combines a WebGL view of budget versus gross, a searchable poster catalog, box-office statistics and a model report card. Open a movie to compare its estimate with its actual gross, or try the prediction form at `/predict`.
+The home page opens on box office by release year. Explore franchises, the separate worldwide archive and the 2027 forecast dossiers. Each section uses an independent [local export](web/README.md#edition-data).
+
+The screening room at `/screening-room` combines a WebGL view of budget versus gross, a searchable poster catalog, box-office statistics and a model report card. Open a movie to compare its estimate with its actual gross, or try the prediction form at `/predict`.
 
 Follow the [web setup guide](web/README.md) to prepare the local catalog and trained artifacts. With those files and the web dependencies in place, run the following from the repository root.
 
@@ -65,7 +67,7 @@ make web-data
 pnpm --dir web dev
 ```
 
-Visit [localhost:3000](http://localhost:3000). The form uses mock predictions unless both `INFERENCE_API_URL` and `INFERENCE_API_KEY` are set in `web/.env.local`.
+Visit the [screening room](http://localhost:3000/screening-room). The form uses mock predictions unless both `INFERENCE_API_URL` and `INFERENCE_API_KEY` are set in `web/.env.local`.
 
 ## Run with private services
 

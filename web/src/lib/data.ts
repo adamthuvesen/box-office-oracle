@@ -1,3 +1,7 @@
+import { watchSchema } from "./watch";
+import { intelligenceSchema } from "./intelligence";
+import { sourceSchema } from "./box-office";
+import { slateSchema } from "./slate";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -41,4 +45,20 @@ export async function loadModelMeta(): Promise<ModelMeta | null> {
 export async function loadMovie(tmdbId: number): Promise<Movie | null> {
   const movies = await loadMovies();
   return movies?.find((m) => m.tmdb_id === tmdbId) ?? null;
+}
+
+export async function loadSlate() {
+  return readJson("slate-2027.json", slateSchema);
+}
+
+export function loadHistory(world: boolean) {
+  return readJson(world ? "worldwide.json" : "box-office.json", sourceSchema(world));
+}
+
+export function loadIntelligence() {
+  return readJson("intelligence.json", intelligenceSchema);
+}
+
+export function loadWatch() {
+  return readJson("watch-2027.json", watchSchema);
 }

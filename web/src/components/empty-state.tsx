@@ -1,18 +1,17 @@
+import Link from "next/link";
 export function NoDataYet({ what = "the data snapshot" }: { what?: string }) {
   return (
-    <section className="mx-auto flex max-w-2xl flex-col items-start gap-4 px-6 py-24">
-      <h1 className="title-caps text-lg text-ink">House lights are up</h1>
-      <p className="text-dim">
-        This page needs {what}, and it hasn&apos;t been exported yet. From the repo root, run:
+    <section className="my-12 max-w-3xl border-y border-hairline py-9">
+      <p className="font-mono text-xs tracking-widest text-actual uppercase">Local archive</p>
+      <h2 className="my-4 font-serif text-4xl tracking-tight">This edition is unavailable</h2>
+      <p className="max-w-prose text-dim">
+        This view needs {what} from a separate export. You can still browse release charts or
+        explore the worldwide archive and its historical forecasts.
       </p>
-      <pre className="w-full overflow-x-auto rounded border border-hairline bg-surface px-4 py-3 font-mono text-sm text-actual">
-        make web-data
-      </pre>
-      <p className="text-sm text-dim">
-        That exports the movie catalog from the local dataset into{" "}
-        <code className="font-mono">web/data/</code>, which stays out of git. Then refresh this
-        page.
-      </p>
+      <div className="mt-6 flex flex-wrap gap-6 text-sm font-medium">
+        <Link href="/?year=all">All releases ↗</Link>
+        <Link href="/worldwide?replay=1">Worldwide replays ↗</Link>
+      </div>
     </section>
   );
 }

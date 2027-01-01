@@ -30,14 +30,16 @@ export default function ModelPage() {
         <ReportLive />
       </Suspense>
 
-      <section className="mt-20">
-        <h2 className="title-caps text-sm text-dim">In the projector now</h2>
-        <p className="mt-2 max-w-prose text-sm text-dim">
-          The model currently loaded in the inference API — fetched live, not from the data
-          snapshot.
-        </p>
-        <LiveModelCard />
-      </section>
+      {process.env.INFERENCE_API_URL && (
+        <section className="mt-20">
+          <h2 className="title-caps text-sm text-dim">In the projector now</h2>
+          <p className="mt-2 max-w-prose text-sm text-dim">
+            The model currently loaded in the inference API — fetched live, not from the data
+            snapshot.
+          </p>
+          <LiveModelCard />
+        </section>
+      )}
     </div>
   );
 }

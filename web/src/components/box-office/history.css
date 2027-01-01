@@ -1,0 +1,977 @@
+.edition .historyPage {
+  .historyHero > .wrap {
+    min-height: clamp(335px, 26vw, 435px);
+    padding-block: clamp(42px, 4.2vw, 72px);
+    position: relative;
+  }
+  .bill h1 {
+    font-size: clamp(64px, 6.1vw, 110px);
+    line-height: 1.04;
+  }
+  .bill h1.twoLines {
+    font-size: clamp(43px, 4.5vw, 82px);
+    overflow-wrap: anywhere;
+  }
+  .bill h1 em {
+    color: var(--tone);
+  }
+  .billDate {
+    color: var(--tone);
+  }
+  .bill p {
+    max-width: 49ch;
+  }
+  .yearStrip,
+  .finder,
+  .finder label {
+    display: flex;
+    align-items: center;
+  }
+  .yearStrip {
+    gap: 7px;
+    margin-top: 27px;
+  }
+  .yearStrip button,
+  .yearStrip select,
+  .finder label,
+  .finder select {
+    border: 1px solid var(--rule);
+    border-radius: 24px;
+    padding: 0 16px;
+    height: 40px;
+    font-size: 14px;
+    font-weight: 500;
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+  }
+  .yearStrip select {
+    padding-inline: 10px;
+  }
+  .yearStrip button:hover,
+  .yearStrip select:hover,
+  .finder label:focus-within,
+  .finder select:hover {
+    border-color: var(--tone);
+  }
+  .yearStrip button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--ink);
+  }
+  .timeline {
+    position: absolute;
+    bottom: 29px;
+    right: 0;
+    width: 40%;
+    font-size: 12px;
+  }
+  .timeline .micro {
+    color: var(--ink);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .readout {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .readout > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .readout b {
+    color: var(--tone);
+    font-weight: 550;
+    margin-right: 6px;
+  }
+  .columns {
+    display: flex;
+    height: 59px;
+    gap: 0;
+    margin-top: 6px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .columns button {
+    flex: 1;
+    align-items: flex-end;
+    height: 100%;
+    padding-inline: 1.5px;
+  }
+  .columns button span {
+    width: 100%;
+    min-height: 2px;
+    background: var(--ink);
+    opacity: 0.65;
+    border-radius: 1px 1px 0 0;
+    transition: opacity 0.15s;
+  }
+  .columns button.highlighted span,
+  .columns button[aria-pressed="true"] span {
+    opacity: 1;
+    background: var(--tone);
+  }
+  .ticks {
+    font-size: 10px;
+    position: relative;
+    margin: 7px 12px 0;
+    height: 14px;
+  }
+  .ticks span {
+    position: absolute;
+    transform: translateX(-50%);
+    color: var(--muted);
+  }
+  .screenArt:before {
+    background: linear-gradient(
+      var(--bg),
+      color-mix(in srgb, var(--bg) 84%, transparent) 16%,
+      transparent 36%,
+      transparent 44%,
+      color-mix(in srgb, var(--bg) 83%, transparent) 68%,
+      var(--bg) 100%
+    );
+  }
+  .ledgerHead {
+    margin: 0 0 12px;
+  }
+  .finder {
+    gap: 8px;
+  }
+  .finder label {
+    gap: 10px;
+    color: var(--muted);
+  }
+  .finder input {
+    width: 163px;
+    outline: none;
+    border: none;
+    background: none;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .finder input::placeholder {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .finder select {
+    max-width: 155px;
+  }
+  .historyNote {
+    margin: 0 0 18px;
+    font-size: 13px;
+  }
+  .chartGrid,
+  .seriesGrid {
+    display: grid;
+    grid-template-columns: 6% minmax(0, 1fr) 10% 12% 27% 4%;
+    width: 100%;
+    align-items: center;
+    gap: 0;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+  }
+  .seriesGrid {
+    grid-template-columns: 6% minmax(0, 1fr) 10% 20% 14% 4%;
+  }
+  .chartGrid > :nth-child(5),
+  .seriesGrid > :nth-child(5) {
+    text-align: right;
+  }
+  .chartGrid > :last-child,
+  .seriesGrid > :last-child {
+    justify-self: end;
+  }
+  .chartGrid.micro,
+  .seriesGrid.micro {
+    font-size: 10px;
+    padding-block: 12px;
+  }
+  .resultRow {
+    min-height: 74px;
+    padding: 14px 0;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .resultRow:hover {
+    background: var(--wash);
+  }
+  .resultRow .mono,
+  .resultRow svg {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .chartName {
+    padding-right: 18px;
+    font: 400 clamp(21px, 1.8vw, 33px)/1.1 var(--serif);
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+  .chartName small {
+    margin-top: 4px;
+    font-size: 12px;
+  }
+  .chartGross {
+    display: flex;
+    align-items: center;
+    gap: 10%;
+    justify-content: flex-end;
+  }
+  .chartGross > span {
+    display: block;
+    width: 60%;
+    height: 4px;
+    background: var(--wash);
+  }
+  .chartGross i,
+  .miniSeries i,
+  .seriesPlot i {
+    display: block;
+    background: var(--tone);
+    height: 100%;
+    min-width: 2px;
+    border-radius: 1px;
+  }
+  .chartGross b {
+    min-width: 4.7em;
+    font-weight: 500;
+    font-size: clamp(18px, 1.45vw, 24px);
+    letter-spacing: -0.04em;
+  }
+  .miniSeries {
+    display: flex;
+    align-items: end;
+    gap: 3px;
+    height: 36px;
+  }
+  .miniSeries i {
+    width: 10px;
+    max-width: 7%;
+  }
+  .pageTurns {
+    margin-top: 24px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .steps button:disabled {
+    opacity: 0.35;
+  }
+  .facts {
+    margin-top: 28px;
+  }
+  .profileBody {
+    padding-bottom: 32px;
+  }
+  .profileStory {
+    padding: 34px 0;
+    border-top: 1px solid var(--rule);
+  }
+  .profileStory > .micro,
+  .profileStory .line > .micro {
+    color: var(--tone);
+  }
+  .profileStory h2,
+  .missing h1,
+  .empty h1 {
+    font: 400 clamp(32px, 3vw, 54px)/1.07 var(--serif);
+    letter-spacing: -0.04em;
+    margin: 10px 0 14px;
+  }
+  .profileStory p {
+    max-width: 68ch;
+    color: var(--muted);
+    font-size: 16px;
+    margin: 10px 0;
+  }
+  .profileStory strong {
+    color: var(--ink);
+  }
+  .seriesPlot {
+    margin: 18px 0;
+  }
+  .seriesLine > button:first-child {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 7% 42% 1fr 12%;
+    text-align: left;
+    gap: 0;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .seriesLine > button:first-child:disabled {
+    color: var(--tone);
+  }
+  .seriesLine > button:first-child span:first-child {
+    font: 12px var(--mono);
+    color: var(--muted);
+  }
+  .seriesLine > button:first-child span:nth-child(2) {
+    padding-right: 16px;
+  }
+  .seriesPlot b {
+    text-align: right;
+    font-weight: 500;
+  }
+  .seriesPlot i {
+    height: 5px;
+  }
+  .returnLink {
+    justify-content: flex-start;
+  }
+  .missing,
+  .wrap.empty {
+    padding: 180px 0 120px;
+  }
+  footer summary {
+    cursor: pointer;
+    padding: 12px 0;
+  }
+  footer p {
+    max-width: 82ch;
+  }
+  @media (max-width: 1050px) {
+    .timeline {
+      width: 39%;
+    }
+    .timeline .micro {
+      display: flex;
+    }
+    .yearStrip button {
+      padding-inline: 12px;
+    }
+    .bill h1 {
+      font-size: clamp(47px, 6vw, 63px);
+    }
+    .columns {
+      height: 58px;
+    }
+    .columns button {
+      padding-inline: 1px;
+    }
+    .chartGrid {
+      grid-template-columns: 6% minmax(0, 1fr) 10% 12% 23% 4%;
+    }
+    .chartGross {
+      gap: 6%;
+    }
+  }
+  @media (max-width: 950px) {
+    .screenArt:before {
+      background: linear-gradient(
+        var(--bg) 12%,
+        color-mix(in srgb, var(--bg) 76%, transparent) 24%,
+        transparent 42%,
+        color-mix(in srgb, var(--bg) 86%, transparent) 70%,
+        var(--bg)
+      );
+    }
+    .bill {
+      max-width: 59%;
+    }
+    .yearStrip {
+      gap: 5px;
+    }
+    .yearStrip button,
+    .yearStrip select {
+      padding-inline: 9px;
+      font-size: 13px;
+    }
+    .chartGross > span {
+      display: none;
+    }
+    .chartGrid {
+      grid-template-columns: 6% minmax(0, 1fr) 11% 13% 14% 4%;
+    }
+  }
+  @media (max-width: 700px) {
+    .historyHero > .wrap {
+      min-height: 0;
+      padding: 104px 0 24px;
+    }
+    .bill {
+      max-width: 100%;
+    }
+    .bill h1 {
+      font-size: clamp(45px, 12.5vw, 70px);
+      margin: 9px 0 12px;
+    }
+    .bill h1.twoLines {
+      font-size: clamp(36px, 8.5vw, 54px);
+    }
+    .bill p {
+      font-size: 14px;
+      max-width: 55ch;
+    }
+    .screenArt {
+      height: 324px;
+    }
+    .screenArt:before {
+      background: linear-gradient(
+        var(--bg) 23%,
+        color-mix(in srgb, var(--bg) 80%, transparent) 33%,
+        transparent 46%,
+        color-mix(in srgb, var(--bg) 85%, transparent) 67%,
+        var(--bg) 94%
+      );
+    }
+    .yearStrip {
+      margin-top: 18px;
+      gap: 5px;
+      justify-content: space-between;
+    }
+    .yearStrip button,
+    .yearStrip select {
+      height: 36px;
+      flex: auto;
+      padding-inline: 5px;
+      font-size: clamp(11px, 3.2vw, 14px);
+    }
+    .timeline {
+      position: static;
+      width: 100%;
+      margin-top: 13px;
+    }
+    .timeline .micro {
+      display: flex;
+      font-size: 9px;
+    }
+    .columns {
+      height: 45px;
+    }
+    .readout {
+      font-size: 11px;
+    }
+    .ledgerHead {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 15px;
+    }
+    .finder label {
+      flex: 1;
+      padding: 0 12px;
+      min-width: 0;
+    }
+    .finder input {
+      width: 100%;
+      min-width: 0;
+      font-size: 16px;
+    }
+    .finder select {
+      max-width: 36%;
+      font-size: 13px;
+      padding: 0 7px;
+    }
+    .historyNote {
+      font-size: 12px;
+      margin: 4px 0;
+    }
+    .chartGrid,
+    .seriesGrid {
+      grid-template-columns: 10% minmax(0, 1fr) 13% 23%;
+    }
+    .chartGrid > :nth-child(4),
+    .chartGrid > :last-child,
+    .seriesGrid > :nth-child(3),
+    .seriesGrid > :nth-child(4),
+    .seriesGrid > :last-child {
+      display: none;
+    }
+    .seriesGrid {
+      grid-template-columns: 10% minmax(0, 1fr) 23%;
+    }
+    .resultRow {
+      padding-block: 12px;
+      font-size: 12px;
+    }
+    .resultRow .mono {
+      font-size: 10px;
+    }
+    .chartName {
+      font-size: 20px;
+      padding-right: 10px;
+    }
+    .chartName small {
+      font-size: 11px;
+      line-height: 1.3;
+    }
+    .chartGross b {
+      font-size: 16px;
+      min-width: 0;
+    }
+    .seriesLine > button:first-child {
+      grid-template-columns: 14% 46% 1fr 22%;
+      font-size: 13px;
+    }
+    .profileStory {
+      padding: 25px 0;
+    }
+    .profileStory p {
+      font-size: 14px;
+    }
+    footer .line {
+      flex-wrap: wrap;
+    }
+  }
+}
+
+.edition .historyPage {
+  .yearlyLink {
+    gap: 4px;
+    min-height: 28px;
+  }
+  .yearlyLink:hover {
+    color: var(--tone);
+  }
+  .yearRow {
+    grid-template-columns: 9% minmax(0, 1fr) 11% 13% 14% 4%;
+  }
+  @media (max-width: 700px) {
+    .yearRow {
+      grid-template-columns: 14% minmax(0, 1fr) 12% 24%;
+    }
+  }
+}
+
+.edition .historyPage {
+  .screenArt.premiere {
+    top: clamp(72px, 6vw, 92px);
+    height: 76%;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 12%,
+      black 44%,
+      #0002 70%,
+      transparent 85%
+    );
+  }
+  .premiere img {
+    width: 73%;
+    height: 100%;
+    right: -3%;
+    top: 0;
+    object-position: 63% 50%;
+  }
+  .premiere:before {
+    background: none;
+  }
+  .premiere:after {
+    background: linear-gradient(
+      90deg,
+      var(--bg) 30%,
+      color-mix(in srgb, var(--bg) 88%, transparent) 43%,
+      transparent 68%
+    );
+  }
+  .leadName {
+    display: inline;
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  .bill p strong {
+    color: var(--ink);
+    font-weight: 560;
+  }
+  .leadName:hover {
+    text-decoration-color: currentColor;
+  }
+  .replayFilter,
+  .compareLabel {
+    border: 1px solid var(--rule);
+    border-radius: 24px;
+    padding: 0 15px;
+    height: 40px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .replayFilter[aria-pressed="true"],
+  .compareLabel[aria-pressed="true"] {
+    border-color: var(--tone);
+    color: var(--tone);
+  }
+  .replayMark {
+    color: var(--tone);
+  }
+  .finder kbd {
+    font: 11px var(--mono);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  .finder label {
+    width: 228px;
+  }
+  .finder input {
+    flex: 1;
+    min-width: 0;
+  }
+  .finder {
+    flex-wrap: wrap;
+    justify-content: end;
+  }
+  .ledgerHead h2 {
+    flex: none;
+  }
+  .movieLine {
+    position: relative;
+  }
+  .movieLine .chartGrid,
+  .movieList .micro {
+    padding-right: 44px;
+    grid-template-columns: 6% minmax(0, 1fr) 10% 12% 28% 0;
+    position: relative;
+  }
+  .movieList .micro > :last-child {
+    position: absolute;
+    right: 11px;
+  }
+  .chartGross > span {
+    height: 6px;
+  }
+  .chartGross i {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 61%, var(--bg)), var(--tone));
+  }
+  .movieLine .chartGross {
+    padding-right: 15px;
+  }
+  .movieList .micro > :nth-child(5) {
+    padding-right: 15px;
+  }
+  .movieLine .topRank {
+    color: var(--tone);
+    font-weight: 600;
+  }
+  .movieLine .comparePick {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  button.comparePick {
+    display: flex;
+    flex: none;
+    border: 1px solid var(--rule);
+    height: 34px;
+    width: 34px;
+    border-radius: 50%;
+    color: var(--muted);
+  }
+  button.comparePick:hover {
+    border-color: var(--tone);
+  }
+  button.comparePick[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--tone);
+  }
+  .movieLine:has([aria-pressed="true"]) .chartGrid {
+    background: var(--wash);
+  }
+  .phoneYear {
+    display: none;
+  }
+  .seriesLine {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .seriesLine > button:first-child {
+    border: none;
+  }
+  .seriesLine button:first-child:hover i {
+    opacity: 0.7;
+  }
+  .chapter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8%;
+  }
+  .chapter .micro {
+    color: var(--tone);
+  }
+  .chapter .returnLink {
+    font-size: 13px;
+  }
+  .benchmark,
+  .metricPair {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    text-align: left;
+    width: 100%;
+    gap: 8px;
+    padding: 9px 0;
+    font-size: 14px;
+  }
+  .benchmark i,
+  .metricPair i {
+    grid-column: 1/-1;
+    display: block;
+    min-width: 2px;
+    height: 6px;
+    background: var(--muted);
+    border-radius: 1px;
+  }
+  .benchmark.current,
+  .metricPair {
+    color: var(--tone);
+  }
+  .current i,
+  .metricPair i {
+    background: currentColor;
+  }
+  .benchmark b,
+  .metricPair b {
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+  }
+  .benchmarks .line {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .curve {
+    position: relative;
+    height: 140px;
+    border-bottom: 1px solid var(--rule);
+    margin: 18px 0 15px;
+    color: var(--tone);
+    background: repeating-linear-gradient(
+      to top,
+      transparent,
+      transparent calc(33.33% - 1px),
+      var(--wash) calc(33.33% - 1px),
+      var(--wash) 33.33%
+    );
+  }
+  .curve svg {
+    width: calc(100% - 32px);
+    margin-inline: 16px;
+    height: 100%;
+  }
+  .curve button {
+    position: absolute;
+    width: 26px;
+    height: 34px;
+    transform: translate(-50%, -50%);
+  }
+  .curve button::after {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--bg);
+    border-radius: 100%;
+    background: var(--ink);
+  }
+  .curve button[data-active="true"]::after,
+  .curve button:hover::after {
+    background: var(--tone);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone) 25%, transparent);
+  }
+  .releaseCaption {
+    text-align: center;
+    font: 13px var(--sans);
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .releaseGraph .mono {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  @media (max-width: 950px) {
+    .screenArt.premiere {
+      top: 106px;
+      height: 67%;
+    }
+    .premiere img {
+      width: 80%;
+      right: -9%;
+    }
+    .finder label {
+      width: 205px;
+    }
+    .movieLine .chartGrid,
+    .movieList .micro {
+      grid-template-columns: 6% minmax(0, 1fr) 10% 12% 18% 0;
+    }
+    .chapter {
+      gap: 5%;
+    }
+    .facts {
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .compareLabel {
+      height: 34px;
+    }
+  }
+  @media (max-width: 700px) {
+    .premiere img {
+      width: 100%;
+      right: 0;
+      mask-image: none;
+    }
+    .premiere:after {
+      background: linear-gradient(20deg, var(--bg), transparent 40%);
+    }
+    .historyHero:has(.premiere) > .wrap {
+      padding-top: 125px;
+      padding-bottom: 16px;
+    }
+    .finder {
+      justify-content: start;
+      gap: 7px;
+    }
+    .finder kbd {
+      display: none;
+    }
+    .finder label {
+      flex: 1 0 100%;
+    }
+    .finder select,
+    .replayFilter {
+      max-width: 48%;
+      font-size: 13px;
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      padding-inline: 8px;
+    }
+    .finder:has(.replayFilter) select,
+    .replayFilter {
+      font-size: 12px;
+      padding-inline: 4px;
+      gap: 1px;
+    }
+    .movieLine .chartGrid,
+    .movieList .micro {
+      grid-template-columns: 10% minmax(0, 1fr) 27%;
+      padding-right: 38px;
+    }
+    .movieLine .chartGrid > :nth-child(3),
+    .movieList .micro > :nth-child(3) {
+      display: none;
+    }
+    .movieLine .chartGross,
+    .movieList .micro > :nth-child(5) {
+      padding-right: 5px;
+    }
+    .movieList .micro > :last-child {
+      display: block;
+    }
+    .phoneYear {
+      display: inline;
+    }
+    .seriesLine {
+      gap: 6px;
+    }
+    .seriesLine > button:first-child {
+      grid-template-columns: 16% minmax(0, 1fr) 13% 25%;
+    }
+    .chapter {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+    .profileStory .line {
+      flex-wrap: wrap;
+    }
+    .facts {
+      row-gap: 12px;
+    }
+    .benchmark {
+      font-size: 13px;
+    }
+    .curve {
+      height: 105px;
+    }
+  }
+}
+.edition .historyPage {
+  @media (min-width: 701px) and (max-width: 950px) {
+    .finder:has(.replayFilter) {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      max-width: 375px;
+    }
+    .finder:has(.replayFilter) label {
+      grid-column: span 3;
+      width: auto;
+    }
+    .finder:has(.replayFilter) select,
+    .replayFilter {
+      padding-inline: 7px;
+      min-width: 0;
+      font-size: 12px;
+    }
+  }
+  @media (max-width: 700px) {
+    .screenArt.premiere {
+      height: 150px;
+      mask-image: linear-gradient(black 44%, transparent 94%);
+    }
+    .ledgerHead {
+      gap: 12px;
+    }
+    .ledger:has(.filmFilters) {
+      padding-top: 18px;
+    }
+    .filmFilters {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 9px;
+      align-items: center;
+    }
+    .filmFilters h2 {
+      grid-column: span 3;
+      font-size: clamp(27px, 8vw, 38px);
+    }
+    .filmFilters .finder {
+      display: contents;
+    }
+    .filmFilters .finder label {
+      width: auto;
+      grid-column: span 3;
+      gap: 6px;
+      padding-inline: 9px;
+    }
+    .filmFilters input::placeholder {
+      font-size: clamp(11px, 3.2vw, 13px);
+    }
+    .filmFilters .finder select,
+    .filmFilters .replayFilter {
+      grid-column: span 3;
+      width: 100%;
+      max-width: 100%;
+      height: 36px;
+    }
+    .filmFilters:has(.replayFilter) .finder select,
+    .filmFilters .replayFilter {
+      grid-column: span 2;
+      font-size: clamp(10px, 3.2vw, 13px);
+    }
+    .filmFilters + .historyNote {
+      line-height: 1.45;
+    }
+  }
+}
+.edition .historyPage {
+  .genreLink {
+    display: inline-flex;
+    color: var(--tone);
+    gap: 3px;
+    font-size: inherit;
+    margin-left: 4px;
+  }
+  .genreLink:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .genreRow > *:nth-child(4) > span {
+    width: 100%;
+  }
+  .chartGrid .chartName,
+  .seriesGrid .chartName {
+    text-wrap: pretty;
+  }
+}

@@ -119,3 +119,24 @@ A [research adjustment](docs/adr/0017-continuation-comparisons.md) based on the 
 
 **Breakout and collapse**
 [Research outcomes](docs/adr/0018-forecast-tails.md) relative to an early worldwide forecast. A breakout earns at least 1.5 times the forecast. A collapse earns at most two thirds. Neither term indicates profitability.
+
+## Edition
+
+**Reported revenue** is the local TMDB catalog amount in nominal USD for a listed movie. The release charts group that amount by release year. Its geographic scope is unconfirmed.
+
+**Worldwide archive** uses only recorded historical totals with explicit worldwide scope in nominal USD. Rankings and franchise sums in Edition cover listed movies only.
+
+**Genre charts** rank genres by the median receipts of listed titles in one archive and selected release years. Each film contributes once to every genre listed for it. These groupings use archive labels independently of the model vocabulary.
+
+**Early challenger** is the saved pre-release research run that excludes runtime and holds the reference team fixed as the budget varies. The **frozen slate** preserves the original 2027 research with its original runtime treatment and team scenarios. Both omit the screened four-week adjustments.
+
+**Scenario span** covers the minimum and maximum nominal worldwide grosses across the saved assumptions for one movie in one snapshot. It carries no probability. The central run determines the slate rank.
+
+**Relative readership**
+The ratio of median daily English Wikipedia user views for two films at the same lead before their respective first tracked openings. See [the edition data boundaries](docs/adr/0020-edition-evidence.md).
+
+**Close race**
+Two unrounded central worldwide estimates less than 25% apart, measured from the smaller estimate. This descriptive comparison is pairwise. It conveys no probability of a win.
+
+**Readership trial**
+A separately recorded experimental estimate using sustained English Wikipedia readership before the first monitored opening. It leaves the early forecast and the screened four-week model unchanged.

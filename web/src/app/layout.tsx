@@ -1,64 +1,38 @@
 import type { Metadata } from "next";
-import { Archivo, Instrument_Sans, Geist_Mono } from "next/font/google";
-import { Suspense } from "react";
-import { NavShell, SiteNav } from "@/components/site-nav";
+import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
-import { cn } from "@/lib/utils";
 
-const archivo = Archivo({
-  variable: "--font-archivo",
-  subsets: ["latin"],
-  axes: ["wdth"],
-});
-
-const instrumentSans = Instrument_Sans({
+const sans = localFont({
+  src: "../../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2",
+  weight: "100 900",
   variable: "--font-instrument",
-  subsets: ["latin"],
 });
-
-const geistMono = Geist_Mono({
+const mono = localFont({
+  src: "../../node_modules/next/dist/next-devtools/server/font/geist-mono-latin.woff2",
+  weight: "100 900",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: "Box Office Oracle",
-    template: "%s — Box Office Oracle",
-  },
-  description:
-    "A machine-learning model that predicts what movies gross, and the data it learned from.",
+  title: { default: "Box Office Oracle", template: "%s — Box Office Oracle" },
+  description: "Explore box office by year, compare franchises and look ahead to the 2027 slate.",
+  robots: { index: false, follow: false },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
-      className={cn(
-        "h-full antialiased",
-        archivo.variable,
-        instrumentSans.variable,
-        geistMono.variable,
-      )}
+      className={`h-full antialiased ${sans.variable} ${mono.variable}`}
+      suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        <Suspense fallback={<NavShell activePath={null} />}>
-          <SiteNav />
-        </Suspense>
-        <main className="flex-1">{children}</main>
-        <footer className="border-t border-hairline px-6 py-5 text-sm text-dim">
-          <div className="mx-auto flex max-w-6xl items-baseline justify-between gap-4">
-            <span className="title-caps text-xs">Box Office Oracle</span>
-            <span>
-              Predictions from pre-release features only. Data: TMDB. Not financial advice for
-              studio executives.
-            </span>
-          </div>
-        </footer>
+        <Script id="color-scheme" strategy="beforeInteractive">{`try {
+   const t=localStorage.getItem('oracle.theme');
+   if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;
+ }catch{}`}</Script>
+        {children}
       </body>
     </html>
   );

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <style>
+    svg { color: #c74718 }
+    @media (prefers-color-scheme: dark) { svg { color: #ffab78 } }
+  </style>
+  <g fill="currentColor">
+    <path id="ray" d="M18 1h4l-.65 12h-2.7Z"/>
+    <use href="#ray" transform="rotate(22.5 20 20)"/>
+    <use href="#ray" transform="rotate(45 20 20)"/>
+    <use href="#ray" transform="rotate(67.5 20 20)"/>
+    <use href="#ray" transform="rotate(90 20 20)"/>
+    <use href="#ray" transform="rotate(112.5 20 20)"/>
+    <use href="#ray" transform="rotate(135 20 20)"/>
+    <use href="#ray" transform="rotate(157.5 20 20)"/>
+    <use href="#ray" transform="rotate(180 20 20)"/>
+    <use href="#ray" transform="rotate(202.5 20 20)"/>
+    <use href="#ray" transform="rotate(225 20 20)"/>
+    <use href="#ray" transform="rotate(247.5 20 20)"/>
+    <use href="#ray" transform="rotate(270 20 20)"/>
+    <use href="#ray" transform="rotate(292.5 20 20)"/>
+    <use href="#ray" transform="rotate(315 20 20)"/>
+    <use href="#ray" transform="rotate(337.5 20 20)"/>
+  </g>
+</svg>
