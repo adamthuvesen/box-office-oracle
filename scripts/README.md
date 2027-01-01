@@ -6,6 +6,23 @@ Entry points invoked as `uv run python scripts/<name>.py`. They stay flat becaus
 
 `make forecast-early` fits an early franchise forecast. Both that command and `make forecast` run [screened_forecast.py](screened_forecast.py) offline. [Input contract](../docs/screened-forecast.md) · [Decision](../docs/adr/0004-screened-research-forecast.md)
 
+Run research commands from the repository root with `uv run --no-sync python -m scripts.<module>`. Keep source files and reported metrics in `docs/internal/`.
+
+| Module | Purpose |
+| --- | --- |
+| `franchise_forecast.py` | Rebuild [reviewed histories](../docs/adr/0006-reviewed-franchise-retention.md) and compare early estimates |
+| `strength_forecast.py` | Compare [series, brand and umbrella estimates](../docs/adr/0007-commercial-strength.md) against that replay |
+| `demand_forecast.py` | Replay [current-film attention](../docs/adr/0008-audience-demand.md) against frozen research forecasts |
+| `search_replay.py` | Compare [web and YouTube search](../docs/adr/0009-search-interest.md) against fixed research forecasts |
+| `anchor_forecast.py` | Replay [anchored follow-up estimates](../docs/adr/0010-anchored-forecasts.md) separately from four-week updates |
+| `track_releases.py` | Preserve a [release snapshot](../docs/adr/0015-release-snapshots.md) from dated local sources |
+| `screen_worldwide.py` | Screen worldwide totals for conflicting evidence |
+| `forward.py` | [Replay the forecast ledger](../docs/forward.md), capture a reviewed checkpoint or record a verified outcome |
+| `forecast_checkpoints.py` | Calculate independent readership trials from dated local evidence |
+| `forecast_ledger.py` | Enforce issue windows, preserve original entries and validate reviewed outcomes |
+
+Use [shared paired metrics](../box_office/ml/research_metrics.py) for brand or lineage comparisons. See [retired experiments](../docs/adr/0019-retiring-experiments.md) for historical replays.
+
 ## Dataset pipeline (local canonical dataset → training frame)
 
 Roughly in dependency order. Commands that spend money or write to production refuse without the approval flag; see [docs/development.md](../docs/development.md).

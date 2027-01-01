@@ -14,9 +14,10 @@ export default function PredictPage() {
     <div className="mx-auto max-w-6xl px-6 py-10">
       <header className="mb-8">
         <h1 className="title-caps text-2xl text-ink">Ask the Oracle</h1>
-        <p className="mt-2 max-w-prose text-dim">
-          Give the model what a studio knows before opening weekend. It will tell you what it
-          thinks.
+        <p className="mt-3 max-w-prose text-dim">
+          {process.env.INFERENCE_API_URL && process.env.INFERENCE_API_KEY
+            ? "Set a budget and release plan to request a pre-release estimate."
+            : "Demo mode · Try a production budget and release plan. Results are illustrative and do not come from a live model."}
         </p>
       </header>
       <Suspense fallback={<OracleSkeleton />}>

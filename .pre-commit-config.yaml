@@ -1,11 +1,15 @@
+default_stages: [pre-commit]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.5.0
     hooks:
       - id: trailing-whitespace
+        stages: [pre-commit]
       - id: end-of-file-fixer
+        stages: [pre-commit]
       - id: check-yaml
       - id: check-added-large-files
+        stages: [pre-commit]
         args: ['--maxkb=1000']
       - id: check-json
       - id: check-toml
@@ -25,3 +29,23 @@ repos:
         entry: scripts/no_emoji_in_logs.py
         language: script
         files: '^box_office/.*\.py$'
+      - id: private-and-rules
+        name: Private files and enforcement references
+        entry: scripts/check_policy.sh
+        language: system
+        always_run: true
+        pass_filenames: false
+      - id: forecast-contracts
+        name: Forecast timing and outcomes
+        entry: .venv/bin/python -m pytest -q tests/scripts/test_forward.py tests/scripts/test_forecast_ledger.py tests/scripts/test_forecast_checkpoints.py
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        files: '^(box_office/(ml/target|ingestion/wikimedia)|scripts/(forward|forecast_|track_releases)|tests/(forecast_fixture|scripts/test_(forward|forecast_)))'
+      - id: model-boundaries
+        name: Training and evaluation boundaries
+        entry: .venv/bin/python -m pytest -q tests/ml/test_demand_risk.py tests/ml/test_transfer.py tests/ml/test_eval_windows.py
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        files: '^(box_office/(ml/|eval_windows)|tests/ml/test_(demand_risk|transfer|eval_windows))'

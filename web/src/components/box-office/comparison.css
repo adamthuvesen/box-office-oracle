@@ -1,0 +1,119 @@
+.edition .historyPage {
+  .traySpace {
+    height: 84px;
+  }
+  .compareTray {
+    position: fixed;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 14px;
+    max-width: 94vw;
+    width: max-content;
+    padding: 8px 9px;
+    border-radius: 42px;
+    box-shadow: 0 10px 32px #0003;
+    z-index: 3;
+  }
+  .compareTray button {
+    flex: none;
+  }
+  .compareTray span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 30ch;
+  }
+  .compareTray button:last-child {
+    color: var(--ink);
+    background: var(--bg);
+    font-weight: 550;
+    padding: 11px 17px;
+    border-radius: 36px;
+    margin-left: 10px;
+  }
+  .compareTray button:last-child:hover {
+    color: var(--tone);
+  }
+  .compareTray button:first-child:hover {
+    background: #8885;
+    color: inherit;
+  }
+  dialog.comparison {
+    width: min(94vw, 640px);
+  }
+  .compareBody {
+    padding: 22px clamp(16px, 3vw, 32px);
+  }
+  .compareBody h2 {
+    font: 400 clamp(29px, 3vw, 42px)/1.07 var(--serif);
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+  }
+  .compareBody > small {
+    margin-bottom: 16px;
+  }
+  .versus {
+    padding: 10px 0 15px;
+    border-top: 1px solid var(--rule);
+  }
+  .versus strong {
+    font: 400 clamp(22px, 2vw, 28px)/1.1 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .versus small {
+    margin-bottom: 8px;
+  }
+  .metricPair {
+    grid-template-columns: 62px minmax(0, 1fr) 66px;
+    font-size: 13px;
+    padding: 3px 0;
+  }
+  .metricPair.cost {
+    color: var(--muted);
+  }
+  .metricPair b {
+    text-align: right;
+  }
+  .metricPair span {
+    background: var(--wash);
+    height: 6px;
+  }
+  .compareSearch,
+  .suggestion {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 12px;
+    border-top: 1px solid var(--rule);
+    text-align: left;
+    padding-block: 10px;
+    font-size: 14px;
+  }
+  .compareSearch input {
+    width: 100%;
+    min-width: 0;
+    font: 16px var(--sans);
+    padding: 7px;
+  }
+  .suggestion span {
+    flex: 1;
+  }
+  .compareBody > small:last-child {
+    margin: 14px 0 0;
+  }
+  @media (max-width: 480px) {
+    .compareTray {
+      gap: 4px;
+      font-size: 13px;
+    }
+    .compareTray button:last-child {
+      padding-inline: 13px;
+    }
+  }
+}

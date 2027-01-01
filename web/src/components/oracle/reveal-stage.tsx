@@ -37,8 +37,9 @@ export function RevealStage({
   return (
     <section aria-live="polite" className="lg:sticky lg:top-20 lg:self-start">
       {status === "idle" && (
-        <div className="flex min-h-72 items-center justify-center rounded border border-dashed border-hairline p-8">
-          <p className="text-dim">The oracle is waiting.</p>
+        <div className="previewScene">
+          <Image src="/slate/5.webp" alt="" width={1800} height={1020} unoptimized />
+          <p>{liveApi ? "Awaiting your release plan" : "Preview a release"}</p>
         </div>
       )}
       {status === "pending" && (
@@ -103,16 +104,20 @@ function Reveal({ result, catalog }: { result: PredictionResult; catalog: Compar
   return (
     <div className="flex flex-col gap-6 rounded border border-hairline bg-surface p-6">
       <div>
-        <p className="text-xs uppercase tracking-wider text-dim">The oracle says</p>
+        <p className="text-xs uppercase tracking-wider text-dim">
+          {result.mock ? "Illustrative worldwide gross · Demo" : "Estimated worldwide gross"}
+        </p>
         <Odometer value={result.prediction} />
-        <p className="sr-only">Predicted worldwide gross {dollarsCompact(result.prediction)}</p>
+        <p className="sr-only">{dollarsCompact(result.prediction)}</p>
       </div>
 
       {interval && (
         <div>
           <ProjectorBeam prediction={result.prediction} lower={interval[0]} upper={interval[1]} />
           <p className="mt-1 text-xs text-dim">
-            The interval is a heuristic, not a calibrated confidence bound.
+            {result.mock
+              ? "The demo applies a fixed rule to your inputs."
+              : "This range uses a heuristic and has no calibrated probability."}
           </p>
         </div>
       )}
@@ -125,17 +130,16 @@ function Reveal({ result, catalog }: { result: PredictionResult; catalog: Compar
       >
         {interval && (
           <motion.li variants={metaItem} className="text-sm text-dim">
-            Between{" "}
+            Range{" "}
             <span className="font-mono tabular text-predicted">{dollarsCompact(interval[0])}</span>{" "}
-            and{" "}
-            <span className="font-mono tabular text-predicted">{dollarsCompact(interval[1])}</span>,
-            probably.
+            to{" "}
+            <span className="font-mono tabular text-predicted">{dollarsCompact(interval[1])}</span>
           </motion.li>
         )}
         <motion.li variants={metaItem} className="font-mono text-xs text-dim">
           {result.mock ? (
             <span className="inline-block rounded-full border border-actual-deep px-2.5 py-0.5 text-actual">
-              mock oracle — set INFERENCE_API_URL for the real one
+              Illustrative result · Demo mode
             </span>
           ) : (
             <>
@@ -144,7 +148,7 @@ function Reveal({ result, catalog }: { result: PredictionResult; catalog: Compar
           )}
         </motion.li>
         <motion.li variants={metaItem} className="font-mono text-xs text-dim">
-          answered in {Math.round(result.processing_time_ms)} ms
+          {!result.mock && <>answered in {Math.round(result.processing_time_ms)} ms</>}
         </motion.li>
       </motion.ul>
 

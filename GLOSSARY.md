@@ -74,3 +74,69 @@ The local worldwide forecast that adjusts a historical base estimate using eligi
 
 - Gross: `worldwide_gross` (lowercase) and `WORLDWIDE_GROSS` (training frame) name the same quantity. `gross_usd` is the same quantity as a parameter in `target.py`.
 - Version: `feature_schema_version` and `FeatureSchemaVersionMismatch` mean the feature contract version. `model_version` means the registry version.
+
+**Reviewed lineage**
+An explicitly approved group of related releases in the offline early comparison. Each historical film has one group or an explicit blank. Forward scenarios flag borrowed histories.
+
+**Franchise retention**
+The change in log worldwide theatrical gross relative to the most recent eligible measured installment. The [local comparison](docs/adr/0006-reviewed-franchise-retention.md) estimates this change across reviewed lineages.
+
+**Commercial strength index**
+A 0–100 summary of earlier box office, stability, attention and geographic evidence for a reviewed group. The index varies by issue date and shrinks toward 50 for sparse data. See [the comparison](docs/adr/0007-commercial-strength.md).
+
+**Series, brand and umbrella**
+In the offline strength study the series identifies a specific narrative run, the brand connects related runs and the optional umbrella groups broader intellectual property. A film has one primary path. A shared production studio does not establish a connection.
+
+**Audience demand index**
+The [four-week research score](docs/adr/0008-audience-demand.md) for a film's sustained article readership relative to earlier releases after accounting for forecast scale, year, language, sequel status and genre. The scale runs from 0 to 100. Insufficient evidence leaves it unrated.
+
+**Search interest**
+The [within-chart comparison](docs/adr/0009-search-interest.md) of daily Google Trends medians for the latest two weeks and preceding four weeks. Web and YouTube searches use separate scales. Low readings leave the change unreported.
+
+**Reference age**
+The difference in release years between a follow-up and its latest eligible measured worldwide gross. [Anchored forecasts](docs/adr/0010-anchored-forecasts.md) test whether this age changes the weight of historical evidence. Some intervening releases have no eligible gross.
+
+**Predecessor readership**
+The [four-week study](docs/adr/0011-franchise-carryover.md) measures sustained attention to the last eligible film before the next release. It uses early daily English Wikipedia article views relative to the predecessor's gross. Missing readings provide no evidence for a discount.
+
+**Forecast path**
+The [four-week research router](docs/adr/0012-forecast-paths.md) selects or blends estimates using available series history, strength and budget evidence. Each row retains the chosen path and the weight given to the direct specialist.
+
+**Specialist adjustment**
+An [archived four-week comparison](docs/adr/0013-four-week-specialists.md) that refines the estimate within a film’s existing forecast path. The full proposal, bounded step and gradual budget weighting are separate experimental forecasts.
+
+**Four-week signal pool**
+An [archived comparison](docs/adr/0014-four-week-signals.md) of adjustments for release plans, audience interest, franchise links and production cost or promotion evidence. The pool averages active corrections to the same forecast on the log scale. Unobserved and neutral adjustments abstain.
+
+**Release snapshot**
+A [dated research record](docs/adr/0015-release-snapshots.md) of what was observed for upcoming films. Each source retains its own measurement date. The time of collection is the earliest time the snapshot can be used in a prospective test.
+
+**Release relationship**
+The [offline review](docs/adr/0016-release-relationships.md) of how one release follows another. Its primary label is direct sequel, spin-off, reboot, legacy sequel, crossover or live-action adaptation. Secondary labels preserve overlap. An origin or unresolved title receives no adjustment. A relationship alone does not establish an eligible financial comparison.
+
+**Direct momentum**
+A [research adjustment](docs/adr/0017-continuation-comparisons.md) based on the change in worldwide theatrical gross between two earlier releases. Both the upcoming film and its predecessor require a verified direct link. A gap in that chain leaves this adjustment inactive.
+
+**Breakout and collapse**
+[Research outcomes](docs/adr/0018-forecast-tails.md) relative to an early worldwide forecast. A breakout earns at least 1.5 times the forecast. A collapse earns at most two thirds. Neither term indicates profitability.
+
+## Edition
+
+**Reported revenue** is the local TMDB catalog amount in nominal USD for a listed movie. The release charts group that amount by release year. Its geographic scope is unconfirmed.
+
+**Worldwide archive** uses only recorded historical totals with explicit worldwide scope in nominal USD. Rankings and franchise sums in Edition cover listed movies only.
+
+**Genre charts** rank genres by the median receipts of listed titles in one archive and selected release years. Each film contributes once to every genre listed for it. These groupings use archive labels independently of the model vocabulary.
+
+**Early challenger** is the saved pre-release research run that excludes runtime and holds the reference team fixed as the budget varies. The **frozen slate** preserves the original 2027 research with its original runtime treatment and team scenarios. Both omit the screened four-week adjustments.
+
+**Scenario span** covers the minimum and maximum nominal worldwide grosses across the saved assumptions for one movie in one snapshot. It carries no probability. The central run determines the slate rank.
+
+**Relative readership**
+The ratio of median daily English Wikipedia user views for two films at the same lead before their respective first tracked openings. See [the edition data boundaries](docs/adr/0020-edition-evidence.md).
+
+**Close race**
+Two unrounded central worldwide estimates less than 25% apart, measured from the smaller estimate. This descriptive comparison is pairwise. It conveys no probability of a win.
+
+**Readership trial**
+A separately recorded experimental estimate using sustained English Wikipedia readership before the first monitored opening. It leaves the early forecast and the screened four-week model unchanged.

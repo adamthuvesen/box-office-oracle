@@ -139,7 +139,7 @@ SCENARIOS = [
 PREVIOUS = ["qid", "prior_id", "release", "budget_usd", "worldwide_usd"]
 
 
-def _series(rows: pd.DataFrame, year: int) -> dict[str, float]:
+def series_features(rows: pd.DataFrame, year: int) -> dict[str, float]:
     """Calendar-only entries affect recency but never replace the last known gross."""
     rows = rows.sort_values(["release", "prior_id"])
     gross = rows.worldwide_usd.dropna()
@@ -210,7 +210,7 @@ def _scenarios(history: pd.DataFrame, films: pd.DataFrame, prior: pd.DataFrame) 
             donor, ["P161", "P272", "P57", *PEOPLE, *[k for k in TRACK + AUX if k not in SERIES]]
         ].to_dict()
         features.update(film)
-        features.update(_series(links, day.year))
+        features.update(series_features(links, day.year))
         features.update(
             year=day.year,
             logb=cost,
@@ -284,7 +284,11 @@ def _kernel(frame: pd.DataFrame, n: int) -> Array:
     return base + context * (0.45 + 0.55 * pairs)
 
 
-def _predict(frame: pd.DataFrame, history: pd.DataFrame) -> Array:
+def predict_log(
+    frame: pd.DataFrame, history: pd.DataFrame, *, trees: int = 419, penalty_scale: float = 1.0
+) -> Array:
+    """Fit on the history prefix. Annual replays use their archived hyperparameters."""
+    refuse_confirmation_years(int(history.year.max()))
     n = len(history)
     y = to_log_target(history.gross_usd.to_numpy(float))
     small = history.gross_usd.le(5e6)
@@ -293,14 +297,14 @@ def _predict(frame: pd.DataFrame, history: pd.DataFrame) -> Array:
     kernel = _kernel(frame, n)
     quality = np.where(large, np.where(history.follow, 2.0, 1.0), 0.45)
     weights = np.where(small, 0.45, 1.0) * quality**0.6
-    penalty = 1 / weights
+    penalty = penalty_scale / weights
     alpha = np.zeros(n)
     for _ in range(4):
         alpha = solve(kernel[:n] + np.diag(penalty), y - prior[:n], assume_a="pos")
-        penalty = 1 / (weights * np.minimum(1.0, 0.9 / (abs(penalty * alpha) + 1e-8)))
+        penalty = penalty_scale / (weights * np.minimum(1.0, 0.9 / (abs(penalty * alpha) + 1e-8)))
     smooth = prior[n:] + kernel[n:] @ alpha
     tree = XGBRegressor(
-        n_estimators=419,
+        n_estimators=trees,
         objective="reg:squarederror",
         learning_rate=0.055,
         subsample=0.85,
@@ -349,7 +353,7 @@ def forecast_early(history: pd.DataFrame, films: pd.DataFrame, prior: pd.DataFra
     frame = pd.concat([history, future], ignore_index=True).assign(duration=110, missrt=1)[FEATURES]
     if not np.isfinite(frame.to_numpy(float)).all():
         raise ValueError("Missing or non-finite early features")
-    usd = from_log_target(_predict(frame, history))
+    usd = from_log_target(predict_log(frame, history))
     if not np.isfinite(usd).all() or (usd < 0).any():
         raise ValueError("Invalid early forecast")
     return pd.DataFrame({"qid": films.qid.to_numpy(), "forecast_usd": usd})

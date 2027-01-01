@@ -42,30 +42,32 @@ The [backtest](box_office/ml/backtest.py) compares XGBoost with a regression on 
 
 ## Quick start
 
-Run the training and serving paths on synthetic movies without AWS, Snowflake or TMDB credentials. From the repository root, use Python 3.14, uv, Node 24, pnpm and Make.
+Run the training and serving paths on synthetic movies without AWS, Snowflake or TMDB credentials. From the repository root, use Python 3.14, uv, Node 24.22.3, pnpm and Make.
 
 ```bash
 make web-install
 make verify ARGS=all
 ```
 
-The verifier installs the locked Python dependencies and works in a temporary copy. Look for four passes covering local training, FastAPI predictions, web data export and refusal of unapproved operations. It substitutes a local model for the registry download and leaves no catalog or model in your checkout.
+The verifier installs the locked Python dependencies and works in a temporary copy. It checks local training, FastAPI predictions, web data export, forecast tracking and refusal of unapproved operations. It substitutes a local model for the registry download and leaves no catalog or model in your checkout.
 
-- **For development**, run `make install-dev` to install the Python extras separately and `make check` for lint, types, import rules, fast tests and web checks.
+- **For development**, run `make install-dev` and `make hooks` once per clone. Run `make check` for lint, types, import rules, fast tests and web checks.
 - **For the full suite**, run `make slow` to include infrastructure checks, dbt parsing and the web build.
 
 ## Explore the web app
 
-The screening room combines a WebGL view of budget versus gross, a searchable poster catalog, box-office statistics and a model report card. Open a movie to compare its estimate with its actual gross, or try the prediction form at `/predict`.
+Run `pnpm --dir web dev --hostname 127.0.0.1` after `make web-install` to open the [overview](http://127.0.0.1:3000). Explore release charts, franchises, campaigns, the worldwide archive and the 2027 forecast dossiers. Each section uses an independent [local export](web/README.md#edition-data).
+
+The screening room at `/screening-room` combines a WebGL view of budget versus gross, a searchable poster catalog, box-office statistics and a model report card. Open a movie to compare its estimate with its actual gross, or try the prediction form at `/predict`.
 
 Follow the [web setup guide](web/README.md) to prepare the local catalog and trained artifacts. With those files and the web dependencies in place, run the following from the repository root.
 
 ```bash
 make web-data
-pnpm --dir web dev
+pnpm --dir web dev --hostname 127.0.0.1
 ```
 
-Visit [localhost:3000](http://localhost:3000). The form uses mock predictions unless both `INFERENCE_API_URL` and `INFERENCE_API_KEY` are set in `web/.env.local`.
+Visit the [screening room](http://127.0.0.1:3000/screening-room). The form uses mock predictions unless both `INFERENCE_API_URL` and `INFERENCE_API_KEY` are set in `web/.env.local`.
 
 ## Run with private services
 
@@ -84,6 +86,7 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 ## Documentation
 
 - [Architecture](docs/architecture.md) traces the data flow, feature transformations, registry checks and scaling limits.
+- [Agent guide](AGENTS.md) maps commands and enforced rules. [Forward forecasts](docs/forward.md) explains offline replay and reviewed updates.
 - [Development guide](docs/development.md) covers local checks, Snowflake roles and approval requirements.
 - [Script guide](scripts/README.md) explains how to prepare a training frame, fit locally and score the catalog.
 - [Web app](web/README.md) walks through the screening room, data snapshots and live prediction setup.

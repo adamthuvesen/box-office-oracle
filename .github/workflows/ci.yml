@@ -268,7 +268,7 @@ jobs:
 
   web-build:
     if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
-    name: Web build
+    name: Verification and web build
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -293,6 +293,22 @@ jobs:
 
     - name: Install web dependencies
       run: make web-install
+
+    - name: Set up Python
+      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405  # v6
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+      with:
+        version: "0.13.5"
+
+    - name: Exercise all synthetic workflows
+      run: make verify ARGS=all
+
+    - name: Verify the planted prediction failure
+      run: make verify ARGS=control
 
     - name: Build web app
       run: make web-build
