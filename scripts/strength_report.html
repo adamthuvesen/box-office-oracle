@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"
+  />
+  <title>Franchise strength · Box Office Oracle</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #f8f6ef;
+      --ink: #221f1a;
+      --faint: #69645c;
+      --rule: #d8d2c7;
+      --red: #af3718;
+      --wash: #ede5d8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #181816;
+        --ink: #f7f3ea;
+        --faint: #bdb7aa;
+        --rule: #44413b;
+        --red: #ffa57b;
+        --wash: #352b25;
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1280px;
+      padding: 0 4vw 64px;
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px/1.5 system-ui;
+      font-variant-numeric: tabular-nums;
+    }
+    header,
+    .row,
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    .line {
+      justify-content: space-between;
+    }
+    header {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--ink);
+      font: bold 23px Georgia;
+    }
+    small,
+    .tag {
+      font:
+        12px/1.5 ui-monospace,
+        monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--faint);
+    }
+    h1,
+    h2,
+    h3 {
+      font: normal clamp(40px, 6vw, 82px)/1.04 Georgia;
+      letter-spacing: -0.045em;
+      margin: 40px 0 16px;
+    }
+    h2 {
+      font-size: clamp(34px, 4vw, 48px);
+      margin: 12px 0;
+    }
+    h3 {
+      font-size: 25px;
+      letter-spacing: -0.025em;
+      margin: 26px 0 10px;
+    }
+    p {
+      color: var(--faint);
+      max-width: 70ch;
+      margin: 10px 0 20px;
+    }
+    button,
+    input,
+    select {
+      background: none;
+      color: inherit;
+      font: inherit;
+      border: 1px solid var(--rule);
+      padding: 10px;
+      border-radius: 4px;
+      min-width: 0;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover,
+    .row:hover,
+    button[aria-pressed="true"] {
+      background: var(--wash);
+      color: var(--red);
+    }
+    :focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+    }
+    nav {
+      border-bottom: 1px solid var(--rule);
+      gap: 22px;
+      margin-bottom: 26px;
+    }
+    nav button {
+      padding: 12px 0;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+    }
+    nav button[aria-pressed="true"] {
+      border-color: var(--red);
+      background: none;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 5vw;
+    }
+    section > * {
+      min-width: 0;
+    }
+    .row {
+      width: 100%;
+      text-align: left;
+      border: none;
+      border-top: 1px solid var(--rule);
+      border-radius: 0;
+      padding: 13px 10px;
+    }
+    .row span:nth-child(2) {
+      flex: 1;
+      font: 20px/1.17 Georgia;
+      overflow-wrap: anywhere;
+    }
+    .row strong,
+    b,
+    i {
+      color: var(--red);
+    }
+    i {
+      font-style: normal;
+    }
+    aside {
+      align-self: start;
+      position: sticky;
+      top: 18px;
+    }
+    .line {
+      padding: 8px 0;
+    }
+    .line input {
+      flex: 1;
+    }
+    #list {
+      max-height: 68vh;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .bar {
+      background: var(--wash);
+      height: 5px;
+    }
+    .bar div {
+      height: 100%;
+      background: var(--red);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 22px;
+    }
+    .stats strong {
+      display: block;
+      font: normal 32px Georgia;
+      letter-spacing: -0.04em;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--red);
+    }
+    details {
+      border-top: 1px solid var(--rule);
+      margin-top: 24px;
+      padding-top: 15px;
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--ink);
+      font-size: 13px;
+      color: var(--faint);
+    }
+    @media (max-width: 740px) {
+      section {
+        display: block;
+      }
+      header {
+        font-size: 18px;
+      }
+      header small {
+        font-size: 10px;
+      }
+      nav {
+        gap: 16px;
+      }
+      nav button {
+        font-size: 14px;
+      }
+      #list {
+        max-height: 31vh;
+      }
+      aside {
+        margin-top: 26px;
+        position: static;
+      }
+      .row span:nth-child(2) {
+        font-size: 17px;
+      }
+      h1 {
+        margin-top: 25px;
+      }
+      .line {
+        gap: 6px;
+      }
+      .stats {
+        gap: 12px;
+      }
+      .stats strong {
+        font-size: 27px;
+      }
+    }
+  </style>
+  <header>
+    <span><i>✺</i> Box Office Oracle</span><small>Research edition</small>
+  </header>
+  <h1>Franchise strength</h1>
+  <p>
+    Explore the measured history of each brand and see how it changes the 2027 slate. These
+    experimental estimates use worldwide theatrical receipts through 2023.
+  </p>
+  <nav aria-label="View">
+    <button id="slate">2027 slate</button><button id="index">Strength index</button
+    ><button id="results">Backtest</button>
+  </nav>
+  <section>
+    <div>
+      <div id="tools" class="line"></div>
+      <div class="line tag" id="label"></div>
+      <div id="list"></div>
+    </div>
+    <aside id="detail" aria-live="polite"></aside>
+  </section>
+  <footer>
+    Private development comparison · Nominal USD · Information courtesy of IMDb
+    (https://www.imdb.com). Used with permission. Historical availability varies. A score describes
+    past commercial performance and does not give a probability of success.
+  </footer>
+  <script>
+    const data = __RESEARCH_DATA__;
+    const el = (id) => document.getElementById(id);
+    const esc = (x) =>
+      String(x)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    const usd = (n) =>
+      n >= 1e9 ? "$" + (n / 1e9).toFixed(3) + "B" : "$" + Math.round(n / 1e6) + "M";
+    const num = (n) => (n == null ? "—" : n.toFixed(1));
+    const dim = {
+      power: "Commercial power",
+      consistency: "Consistency",
+      momentum: "Momentum",
+      attention: "Prior attention",
+      longevity: "Longevity",
+      reach: "Reach proxy",
+      resilience: "Resilience",
+    };
+    const methods = {
+      original: "Original early model",
+      corrected: "Repaired histories",
+      last_usd: "Repeat last gross",
+      specialist: "Retention",
+      direct: "Series score added",
+      hierarchy: "Full hierarchy",
+      without_brand: "Fit excluding test brand",
+    };
+    const groups = {
+      primary: "Primary comparison",
+      pooled: "All years",
+      disruption: "2020–21",
+      recent: "2022–23",
+      large: "Prior of $750M+",
+      animated: "Animation",
+      long_gap: "Gap of 6+ years",
+      large_animation: "Large animation",
+      recorded: "Recorded budgets",
+    };
+    const choices = (items) =>
+      Object.entries(items)
+        .map(([v, n]) => '<option value="' + esc(v) + '">' + esc(n) + "</option>")
+        .join("");
+    const stat = (key, n) => "<div><small>" + key + "</small><strong>" + n + "</strong></div>";
+    const line = (key, n) => '<div class="line"><span>' + key + "</span><b>" + n + "</b></div>";
+    const bar = (k, n) =>
+      line(k, num(n)) + '<div class="bar"><div style="width:' + (n ?? 0) + '%"></div></div>';
+    const title = (label, text) => "<small>" + esc(label) + "</small><h2>" + esc(text) + "</h2>";
+    let active = "slate";
+    function draw(items, show, empty = "No matching records") {
+      const box = el("list");
+      box.replaceChildren();
+      box.scrollTop = 0;
+      el("detail").textContent = "";
+      if (!items.length) {
+        box.textContent = empty;
+        return;
+      }
+      items.forEach(([key, name, val, raw], i) => {
+        const button = document.createElement("button");
+        button.className = "row";
+        button.innerHTML =
+          "<small>" +
+          esc(key) +
+          "</small><span>" +
+          esc(name) +
+          "</span><strong>" +
+          esc(val) +
+          "</strong>";
+        button.onclick = () => {
+          for (const r of box.children) r.setAttribute("aria-pressed", String(button === r));
+          el("detail").innerHTML = show(raw);
+        };
+        box.append(button);
+        if (!i) button.click();
+      });
+    }
+    function render() {
+      for (const b of document.querySelectorAll("nav button"))
+        b.setAttribute("aria-pressed", String(b.id === active));
+      if (active === "slate") {
+        el("tools").innerHTML =
+          '<label for="cost">Budget assumption</label><select id="cost">' +
+          choices({ central: "Central", low: "70% cost", high: "135% cost" }) +
+          "</select>";
+        const update = () => {
+          el("label").textContent = "Worldwide · Full hierarchy";
+          const films = data.slate
+            .filter((x) => x.scenario === el("cost").value)
+            .sort((a, b) => b.hierarchy - a.hierarchy);
+          draw(
+            films.map((x, i) => [i + 1, x.title, usd(x.hierarchy), x]),
+            (x) => {
+              const delta = x.hierarchy - x.specialist;
+              return (
+                title(
+                  [x.umbrella, x.brand, x.series !== x.brand ? x.series : null]
+                    .filter(Boolean)
+                    .join(" / "),
+                  x.title,
+                ) +
+                "<p>" +
+                (x.basis === "proxy" ? "Borrowed history · " : "") +
+                usd(x.budget_usd) +
+                " assumed cost · " +
+                (delta < 0 ? "−" : "+") +
+                usd(Math.abs(delta)) +
+                " versus retention</p>" +
+                '<div class="stats">' +
+                ["original", "corrected", "specialist", "hierarchy"]
+                  .map((k) => stat(methods[k], usd(x[k])))
+                  .join("") +
+                "</div><h3>Where the evidence comes from</h3>" +
+                ["series", "brand", "umbrella"]
+                  .map((k, i) =>
+                    bar(
+                      ["Direct series", "Other runs of this brand", "Other brands in umbrella"][i] +
+                        " · " +
+                        x[k + "_n"],
+                      x[k + "_score"],
+                    ),
+                  )
+                  .join("") +
+                "<p>Each earlier release enters one group. A dash means no eligible evidence. Budget changes are sensitivity tests, not probability bounds.</p>"
+              );
+            },
+          );
+        };
+        el("cost").onchange = update;
+        update();
+      } else if (active === "index") {
+        el("tools").innerHTML =
+          '<input id="query" type="search" aria-label="Find a name" placeholder="Find a name"><select aria-label="Level" id="level">' +
+          choices({ brand: "Brands", series: "Series", umbrella: "Umbrellas" }) +
+          "</select>";
+        const update = () => {
+          const all = data.ratings
+            .filter((x) => x.level === el("level").value)
+            .sort((a, b) => b.score - a.score);
+          const rows = all
+            .map((x, i) => [i + 1, x.name, num(x.score), x])
+            .filter((r) => r[1].toLowerCase().includes(el("query").value.toLowerCase().trim()));
+          el("label").textContent = rows.length + " of " + all.length + " · Score out of 100";
+          draw(
+            rows,
+            (x) =>
+              title(
+                x.level + " / " + x.n + " measured · " + x.first_year + "–" + x.last_year,
+                x.name + " · " + num(x.score),
+              ) +
+              "<p>" +
+              esc(x.context) +
+              (x.n === 1 ? " · One measured film. Limited evidence." : "") +
+              "</p>" +
+              '<div class="stats">' +
+              Object.entries(dim)
+                .map(([key, label]) => "<div>" + bar(label, x[key]) + "</div>")
+                .join("") +
+              "</div>" +
+              "<p>Article traffic available for " +
+              x.views_n +
+              " of " +
+              x.n +
+              " films. US-tagged receipts for " +
+              x.reach_n +
+              ".</p>" +
+              "<details><summary>How the score works</summary><p>Power compares grosses with same-era releases. Consistency rewards stable ranks, momentum tracks recent changes, and resilience measures the largest drop. Attention uses prior article views. Reach uses the worldwide to US-tagged ratio. Longevity measures years between releases. Missing evidence contributes a neutral 50, and small samples pull toward 50.</p></details>",
+          );
+        };
+        el("query").oninput = update;
+        el("level").onchange = update;
+        update();
+      } else {
+        el("tools").innerHTML =
+          '<label for="cohort">Cohort</label><select id="cohort">' +
+          choices(groups) +
+          choices(Object.fromEntries(Array.from({ length: 9 }, (_, i) => [2015 + i, 2015 + i]))) +
+          "</select>";
+        const update = () => {
+          const rows = data.metrics
+            .filter((x) => x.slice === el("cohort").value)
+            .sort((a, b) => a.log_rmse - b.log_rmse);
+          el("label").textContent = "Log RMSE · Lower is better";
+          draw(
+            rows.map((x, i) => [i + 1, methods[x.model], x.log_rmse.toFixed(3), x]),
+            (x) =>
+              title(x.films + " films / " + x.brands + " brands", methods[x.model]) +
+              '<div class="stats">' +
+              stat("Median absolute error", num(x.mdape) + "%") +
+              stat("Median bias", num(x.bias) + "%") +
+              stat("Mean absolute miss", usd(x.mae_m * 1e6)) +
+              stat("Log RMSE", x.log_rmse.toFixed(3)) +
+              "</div>" +
+              "<h3>How to read this test</h3><p>Each annual fit uses earlier releases with a reporting delay. The primary comparison covers 2015–19 and 2022–23 with estimated budgets. These years have been examined in previous research.</p><p>Adding the hierarchy lowered median error but increased log RMSE compared with retention. The model stays experimental.</p>",
+          );
+        };
+        el("cohort").onchange = update;
+        update();
+      }
+    }
+    for (const b of document.querySelectorAll("nav button"))
+      b.onclick = () => {
+        active = b.id;
+        render();
+      };
+    render();
+  </script>
+</html>

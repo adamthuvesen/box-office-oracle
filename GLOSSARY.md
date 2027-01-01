@@ -74,3 +74,15 @@ The local worldwide forecast that adjusts a historical base estimate using eligi
 
 - Gross: `worldwide_gross` (lowercase) and `WORLDWIDE_GROSS` (training frame) name the same quantity. `gross_usd` is the same quantity as a parameter in `target.py`.
 - Version: `feature_schema_version` and `FeatureSchemaVersionMismatch` mean the feature contract version. `model_version` means the registry version.
+
+**Reviewed lineage**
+An explicitly approved group of related releases in the offline early comparison. Each historical film has one group or an explicit blank. Forward scenarios flag borrowed histories.
+
+**Franchise retention**
+The change in log worldwide theatrical gross relative to the most recent eligible measured installment. The [local comparison](docs/adr/0006-reviewed-franchise-retention.md) estimates this change across reviewed lineages.
+
+**Commercial strength index**
+A 0–100 summary of earlier box office, stability, attention and geographic evidence for a reviewed group. The index varies by issue date and shrinks toward 50 for sparse data. See [the comparison](docs/adr/0007-commercial-strength.md).
+
+**Series, brand and umbrella**
+In the offline strength study the series identifies a specific narrative run, the brand connects related runs and the optional umbrella groups broader intellectual property. A film has one primary path. A shared production studio does not establish a connection.

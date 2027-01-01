@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from box_office.eval_windows import ConfirmationSetTouched
-from box_office.ml.early import HISTORY, PREVIOUS, SCENARIOS, _series, forecast_early
+from box_office.ml.early import HISTORY, PREVIOUS, SCENARIOS, forecast_early, series_features
 from box_office.ml.target import to_log_target
 from scripts.screened_forecast import run_early
 
@@ -60,8 +60,8 @@ def test_fit_without_runtime_is_independent_of_other_scenarios(inputs, tmp_path:
 def test_calendar_only_predecessor_updates_gap_without_erasing_gross(inputs):
     prior = inputs[2].iloc[:2].copy()
     prior["release"] = pd.to_datetime(prior.release)
-    original = _series(prior.iloc[:1], 2027)
-    updated = _series(prior.iloc[::-1], 2027)
+    original = series_features(prior.iloc[:1], 2027)
+    updated = series_features(prior.iloc[::-1], 2027)
     assert original["new_series_years_since"] == 4
     assert updated["new_series_years_since"] == 1
     assert updated["new_series_gross_latest"] == original["new_series_gross_latest"]
