@@ -9,9 +9,9 @@ import pandas as pd
 
 from box_office.eval_windows import refuse_confirmation_years
 from box_office.ml.anchor import early_predictions, four_week_predictions
+from box_office.ml.demand import replay
+from box_office.ml.research_metrics import paired
 from box_office.ml.target import to_log_target
-from scripts.demand_forecast import replay
-from scripts.search_replay import paired
 
 EARLY = [
     "original",

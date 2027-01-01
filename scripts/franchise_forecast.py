@@ -10,7 +10,9 @@ import pandas as pd
 from box_office.eval_windows import ITERATION_END_YEAR, START_EVAL_YEAR, refuse_confirmation_years
 from box_office.ml import early
 from box_office.ml.franchise import MIN_COST, SERIES, cutoff, forecast, rebuild, retention
-from box_office.ml.target import from_log_target, to_log_target
+from box_office.ml.research_metrics import RETENTION_MODELS
+from box_office.ml.research_metrics import franchise_metrics as metrics
+from box_office.ml.target import from_log_target
 
 CREDITS = [
     "P161",
@@ -19,7 +21,6 @@ CREDITS = [
     *early.PEOPLE,
     *[k for k in early.TRACK + early.AUX if k not in early.SERIES],
 ]
-MODELS = ["original", "corrected", "last_usd", "specialist", "unseen"]
 
 
 def proxy_inputs(train: pd.DataFrame, test: pd.DataFrame) -> pd.DataFrame:
@@ -94,7 +95,7 @@ def replay(history: pd.DataFrame, lineage: pd.DataFrame, folds: pd.DataFrame) ->
             scores.loc[group.index, "unseen"] = retention(other, group)
         results.append(scores)
     result = pd.concat(results, ignore_index=True)
-    values = result[[*MODELS, "gross_usd"]].to_numpy(float)
+    values = result[[*RETENTION_MODELS, "gross_usd"]].to_numpy(float)
     if (
         not np.isfinite(values).all()
         or (values <= 0).any()
@@ -102,67 +103,6 @@ def replay(history: pd.DataFrame, lineage: pd.DataFrame, folds: pd.DataFrame) ->
     ):
         raise ValueError("Incomplete paired replay")
     return result
-
-
-def metrics(
-    rows: pd.DataFrame,
-    *,
-    models: list[str] | None = None,
-    challenger: str = "specialist",
-    cluster: str = "lineage_id",
-) -> pd.DataFrame:
-    """Resample whole groups, paired across estimators. Deltas are challenger minus comparator."""
-    methods = models or MODELS
-    proxy = rows["mode"].eq("proxy")
-    ordinary = ~rows.year.isin([2020, 2021])
-    main = proxy & ordinary
-    slices = {
-        "primary": main,
-        "pooled": proxy,
-        "disruption": proxy & ~ordinary,
-        "recent": main & rows.year.ge(2022),
-        "large": main & rows.last_usd.ge(750e6),
-        "animated": main & rows.animated,
-        "long_gap": main & rows.gap.ge(6),
-        "large_animation": main & rows.last_usd.ge(750e6) & rows.animated,
-        "recorded": ~proxy & ordinary,
-        **{str(y): proxy & rows.year.eq(y) for y in sorted(rows.year.unique())},
-    }
-    output = []
-    for label, valid in slices.items():
-        group = rows.loc[valid]
-        if group.empty:
-            continue
-        pred = group[methods].to_numpy(float)
-        actual = group.gross_usd.to_numpy(float)[:, None]
-        errors = to_log_target(pred) - to_log_target(actual)
-        relative = 100 * (pred / actual - 1)
-        codes, ids = pd.factorize(group[cluster])
-        clusters = np.eye(len(ids))[codes]
-        weights = np.random.default_rng(2027).multinomial(
-            len(ids), np.ones(len(ids)) / len(ids), size=5000
-        )
-        rmse = np.sqrt(
-            (weights @ (clusters.T @ errors**2)) / (weights @ clusters.sum(axis=0))[:, None]
-        )
-        delta = rmse[:, [methods.index(challenger)]] - rmse
-        for i, key in enumerate(methods):
-            lo, hi = np.quantile(delta[:, i], [0.025, 0.975])
-            output.append(
-                {
-                    "slice": label,
-                    "model": key,
-                    "films": len(group),
-                    "lineages": len(ids),
-                    "log_rmse": np.sqrt(np.mean(errors[:, i] ** 2)),
-                    "mdape": np.median(abs(relative[:, i])),
-                    "bias": np.median(relative[:, i]),
-                    "mae_m": np.mean(abs(pred[:, i] - actual[:, 0])) / 1e6,
-                    "delta_low": lo,
-                    "delta_high": hi,
-                }
-            )
-    return pd.DataFrame(output)
 
 
 def link_audit(history: pd.DataFrame, lineage: pd.DataFrame) -> pd.DataFrame:

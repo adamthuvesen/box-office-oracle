@@ -1,5 +1,7 @@
 # 0013 · Test specialist adjustments with fixed routing
 
+Archived. See [the retirement decision and replay instructions](0019-retiring-experiments.md).
+
 ## Decision
 
 Keep these adjustments in an offline comparison alongside the [previous router](0012-forecast-paths.md). Use one forecast per film and the same issue date and nominal worldwide theatrical target for every candidate. A frozen formula means the choice was recorded before running that particular comparison on newer releases. The archive has already been used for model selection.

@@ -11,6 +11,7 @@ import pandas as pd
 
 from box_office.eval_windows import refuse_confirmation_years
 from box_office.ml.franchise import cutoff
+from box_office.ml.research_metrics import paired
 from box_office.ml.search_interest import changes, read_chart, replay
 from box_office.ml.target import from_log_target, to_log_target
 
@@ -73,37 +74,6 @@ def load_search(folder: Path) -> tuple[pd.DataFrame, dict[str, object]]:
                 }
             )
     return pd.DataFrame(past), live
-
-
-def paired(rows: pd.DataFrame, base: str, variant: str) -> dict[str, float]:
-    """Resample entire brands together. Negative differences favor the challenger."""
-    y = rows.gross_usd.to_numpy(float)[:, None]
-    p = rows[[base, variant]].to_numpy(float)
-    if not np.isfinite(y).all() or (y <= 0).any() or rows.brand.isna().any():
-        raise ValueError("Invalid reference")
-    squared = (to_log_target(p) - to_log_target(y)) ** 2
-    rms = squared.mean(axis=0) ** 0.5
-    ape = abs(p / y - 1)
-    changed = abs(p[:, 1] - p[:, 0]) > 0.01
-    ids, brands = pd.factorize(rows.brand)
-    membership = np.eye(len(brands))[ids]
-    draws = np.random.default_rng(2027).multinomial(
-        len(brands), np.ones(len(brands)) / len(brands), size=5000
-    )
-    boot = np.sqrt((draws @ (membership.T @ squared)) / (draws @ membership.sum(axis=0))[:, None])
-    low, high = np.quantile(boot[:, 1] - boot[:, 0], [0.025, 0.975])
-    return {
-        "n": len(rows),
-        "changed": int(changed.sum()),
-        "wins": int((changed & (squared[:, 1] < squared[:, 0])).sum()),
-        "rms": rms[1],
-        "med": 100 * np.median(ape[:, 1]),
-        "mae_m": np.mean(abs(y[:, 0] - p[:, 1])) / 1e6,
-        "within25": 100 * np.mean(ape[:, 1] <= 0.25),
-        "delta": rms[1] - rms[0],
-        "low": low,
-        "high": high,
-    }
 
 
 def earlier_fit(rows: pd.DataFrame, features: list[str]) -> pd.Series:

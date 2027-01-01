@@ -9,8 +9,8 @@ import pandas as pd
 
 from box_office.eval_windows import ITERATION_END_YEAR, START_EVAL_YEAR, refuse_confirmation_years
 from box_office.ml.franchise import MIN_COST, cutoff, forecast, rebuild, retention
+from box_office.ml.research_metrics import franchise_metrics
 from box_office.ml.strength import profiles, validate_paths
-from scripts.franchise_forecast import metrics
 
 MODELS = ["original", "corrected", "last_usd", "specialist", "direct", "hierarchy", "without_brand"]
 
@@ -153,9 +153,9 @@ def run(root: Path) -> None:
     _check(slate, baseline, ["original", "corrected", "specialist", "last_usd"])
     rows = clean.merge(features, on="qid").merge(catalog, on="qid")
     comparison = backtest(rows, reference)
-    results = metrics(comparison, models=MODELS, challenger="hierarchy", cluster="brand").rename(
-        columns={"lineages": "brands"}
-    )
+    results = franchise_metrics(
+        comparison, models=MODELS, challenger="hierarchy", cluster="brand"
+    ).rename(columns={"lineages": "brands"})
     report = slate.merge(upcoming, on="qid").merge(forward, on="qid")
     if not np.isfinite(comparison[MODELS]).all().all():
         raise ValueError("Incomplete paired predictions")

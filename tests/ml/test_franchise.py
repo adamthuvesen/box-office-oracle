@@ -7,8 +7,9 @@ import pytest
 from box_office.eval_windows import ConfirmationSetTouched
 from box_office.ml import early
 from box_office.ml.franchise import EMPTY, SERIES, cutoff, forecast, rebuild, retention
+from box_office.ml.research_metrics import franchise_metrics
 from box_office.ml.target import to_log_target
-from scripts.franchise_forecast import metrics, proxy_inputs, replay
+from scripts.franchise_forecast import proxy_inputs, replay
 
 
 @pytest.fixture
@@ -136,6 +137,6 @@ def test_paired_rolling_comparison(archive):
     assert len(result) == 4
     assert result.groupby("qid")["mode"].nunique().eq(2).all()
     assert result.unseen.gt(0).all()
-    report = metrics(result)
+    report = franchise_metrics(result)
     assert report.films.eq(2).all()
     assert report.loc[report.model.eq("specialist"), "delta_low"].eq(0).all()

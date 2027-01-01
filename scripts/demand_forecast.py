@@ -6,37 +6,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from box_office.ml.demand import adjust, forecast
+from box_office.ml.demand import replay
 from box_office.ml.target import to_log_target
-
-
-def replay(history: pd.DataFrame, windows: pd.DataFrame, franchise: pd.DataFrame) -> pd.DataFrame:
-    """Hold the panel fixed and isolate pooling, edition coverage and momentum."""
-    ref = franchise.loc[
-        franchise["mode"].eq("proxy"),
-        ["qid", "year", "brand", "last_usd", "specialist", "hierarchy", "gross_usd"],
-    ]
-    if ref.empty or ref.isna().any().any():
-        raise ValueError("Incomplete franchise reference")
-    if not pd.to_datetime(history.release).dt.year.eq(history.year).all():
-        raise ValueError("Mismatch between annual forecast origin and release")
-    if (
-        not np.isfinite(history[["gross_usd", "benchmark"]]).all().all()
-        or (history[["gross_usd", "benchmark"]] <= 0).any().any()
-    ):
-        raise ValueError("Invalid benchmark or receipt")
-    out = forecast(history, windows, previous=ref[["qid", "last_usd"]])
-    rows = out.merge(history[["qid", "year", "gross_usd", "benchmark"]], on="qid", validate="1:1")
-    rows = rows.merge(
-        ref.drop(columns="last_usd"), on=["qid", "year", "gross_usd"], how="left", validate="1:1"
-    )
-    if rows.brand.count() != len(ref):
-        raise ValueError("The reference films or receipts differ")
-    rows["english_usd"] = adjust(rows.base_usd, rows.en)
-    rows["growth_usd"] = adjust(rows.base_usd, rows.momentum)
-    rows["composite_usd"] = adjust(rows.base_usd, rows.with_growth)
-    rows["unpooled_usd"] = adjust(rows.promo, rows.demand)
-    return rows
 
 
 def compare(rows: pd.DataFrame) -> pd.DataFrame:

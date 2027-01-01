@@ -5,8 +5,8 @@ import pandas as pd
 import pytest
 
 from box_office.eval_windows import ConfirmationSetTouched
-from box_office.ml.demand import DAYS, GENRES, adjust, audience_index, forecast
-from scripts.demand_forecast import compare, replay
+from box_office.ml.demand import DAYS, GENRES, adjust, audience_index, forecast, replay
+from scripts.demand_forecast import compare
 
 
 def panel() -> tuple[pd.DataFrame, pd.DataFrame]:

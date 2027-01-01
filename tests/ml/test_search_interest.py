@@ -8,8 +8,9 @@ import pandas as pd
 import pytest
 
 from box_office.eval_windows import ConfirmationSetTouched
+from box_office.ml.research_metrics import paired
 from box_office.ml.search_interest import Interest, changes, read_chart, replay
-from scripts.search_replay import earlier_fit, paired
+from scripts.search_replay import earlier_fit
 
 
 def test_chart_is_complete_and_matches_the_declared_term_and_window(tmp_path: Path) -> None:

@@ -1,5 +1,7 @@
 # 0014 · Compare four evidence sources at a shared issue time
 
+Archived. See [the retirement decision and replay instructions](0019-retiring-experiments.md).
+
 Keep the [previous router](0012-forecast-paths.md) as the common reference. Compare the [specialists](0013-four-week-specialists.md) separately. This research path estimates nominal worldwide theatrical gross four weeks before the earliest recorded release. It has no effect on live inference or early scenarios.
 
 Use dated, screened revisions and aggregates. The caller verifies identity, date precision, exclusions and claim provenance. Pass the latest evidence time or a conservative upper bound for the entire row, strictly before issue. When nothing was observed, bypass extraction and return the reference. Preserve unknown measurements as missing. Flags indicate affirmative evidence.

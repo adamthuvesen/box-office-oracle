@@ -103,10 +103,10 @@ The [four-week study](docs/adr/0011-franchise-carryover.md) measures sustained a
 The [four-week research router](docs/adr/0012-forecast-paths.md) selects or blends estimates using available series history, strength and budget evidence. Each row retains the chosen path and the weight given to the direct specialist.
 
 **Specialist adjustment**
-A [four-week research comparison](docs/adr/0013-four-week-specialists.md) that refines the estimate within a film’s existing forecast path. The full proposal, bounded step and gradual budget weighting are separate experimental forecasts.
+An [archived four-week comparison](docs/adr/0013-four-week-specialists.md) that refines the estimate within a film’s existing forecast path. The full proposal, bounded step and gradual budget weighting are separate experimental forecasts.
 
 **Four-week signal pool**
-An [offline comparison](docs/adr/0014-four-week-signals.md) of adjustments for release plans, audience interest, franchise links and production cost or promotion evidence. The pool averages active corrections to the same forecast on the log scale. Unobserved and neutral adjustments abstain.
+An [archived comparison](docs/adr/0014-four-week-signals.md) of adjustments for release plans, audience interest, franchise links and production cost or promotion evidence. The pool averages active corrections to the same forecast on the log scale. Unobserved and neutral adjustments abstain.
 
 **Release snapshot**
 A [dated research record](docs/adr/0015-release-snapshots.md) of what was observed for upcoming films. Each source retains its own measurement date. The time of collection is the earliest time the snapshot can be used in a prospective test.
