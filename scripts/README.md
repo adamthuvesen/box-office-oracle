@@ -54,3 +54,6 @@ Both run via `make web-data`.
 | `lint_infra.sh`             | Run the pinned actionlint and checkov policies                            |
 | `build_training_image.sh`   | Build and push the SageMaker training image (refuses without approval; [docs/training-image.md](../docs/training-image.md)) |
 | `no_emoji_in_logs.py`       | Pre-commit hook: reject emoji in `logger.*` / `print()`                   |
+| `demand_forecast.py` | Replay [current-film attention](../docs/adr/0008-audience-demand.md) against frozen research forecasts |
+| `search_replay.py` | Compare [web and YouTube search](../docs/adr/0009-search-interest.md) against fixed research forecasts |
+| `anchor_forecast.py` | Replay [anchored follow-up estimates](../docs/adr/0010-anchored-forecasts.md) separately from four-week updates |

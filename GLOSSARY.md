@@ -86,3 +86,15 @@ A 0–100 summary of earlier box office, stability, attention and geographic evi
 
 **Series, brand and umbrella**
 In the offline strength study the series identifies a specific narrative run, the brand connects related runs and the optional umbrella groups broader intellectual property. A film has one primary path. A shared production studio does not establish a connection.
+
+**Audience demand index**
+The [four-week research score](docs/adr/0008-audience-demand.md) for a film's sustained article readership relative to earlier releases after accounting for forecast scale, year, language, sequel status and genre. The scale runs from 0 to 100. Insufficient evidence leaves it unrated.
+
+**Search interest**
+The [within-chart comparison](docs/adr/0009-search-interest.md) of daily Google Trends medians for the latest two weeks and preceding four weeks. Web and YouTube searches use separate scales. Low readings leave the change unreported.
+
+**Reference age**
+The difference in release years between a follow-up and its latest eligible measured worldwide gross. [Anchored forecasts](docs/adr/0010-anchored-forecasts.md) test whether this age changes the weight of historical evidence. Some intervening releases have no eligible gross.
+
+**Predecessor readership**
+The [four-week study](docs/adr/0011-franchise-carryover.md) measures sustained attention to the last eligible film before the next release. It uses early daily English Wikipedia article views relative to the predecessor's gross. Missing readings provide no evidence for a discount.
