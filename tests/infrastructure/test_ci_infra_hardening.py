@@ -265,13 +265,21 @@ def test_ci_only_independent_checks_start_without_the_fast_gate() -> None:
     data = yaml.safe_load(CI_YML.read_text())
     jobs = data["jobs"]
     assert "needs" not in jobs["check"]
-    commands = "\n".join(step.get("run", "") for step in jobs["check"]["steps"])
-    assert "make check" in commands
+    check = jobs["check"]
+    assert "secrets" not in str(check).lower()
+    steps = {step["name"]: step for step in check["steps"]}
+    run = steps["Run check"]
+    assert run["run"].splitlines() == ["make check", "test -s coverage.xml"]
+    assert "--cov=box_office" in run["env"]["PYTEST_ADDOPTS"].split()
+    assert "--cov-report=xml" in run["env"]["PYTEST_ADDOPTS"].split()
+    upload = steps["Upload coverage to Codecov"]["with"]
+    assert upload["files"] == "./coverage.xml"
+    assert upload["disable_search"] is True
     web = jobs["web-build"]
     assert "needs" not in web
     assert web["permissions"] == {"contents": "read"}
     assert "secrets" not in str(web).lower()
-    for name in ("infra-lint", "inference-lean", "coverage", "dbt-test"):
+    for name in ("infra-lint", "inference-lean", "dbt-test"):
         assert jobs[name]["needs"] == "check", f"job {name} must wait for check"
 
 

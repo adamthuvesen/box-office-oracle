@@ -57,6 +57,6 @@ The temp copy, HOME, and tripwires are removed on every exit path. `.verify/runs
 ## Limits
 
 - The stand-in for `ModelLoader` in `serve_probe.py` replaces the S3 and SageMaker registry download. Everything above it is the real app. Loader logic, the tarball integrity check, and the registry stay with `tests/inference/`.
-- `box-office-pipeline` runs as `python -m box_office.orchestration.flows.ml_pipeline` so the temp copy's code runs, not the console script installed from the checkout. It starts a temporary Prefect server on loopback, which is why `spend-refusal` takes about 8 s.
+- `box-office-pipeline` runs as `python -m box_office.orchestration.flows.ml_pipeline` so the temp copy's code runs, not the console script installed from the checkout. It refuses an unapproved run before starting a temporary Prefect server.
 - Node is the version on `PATH`, not the pinned 24.22.3. `web/node_modules` is linked into the copy and must exist (`pnpm --dir web install --frozen-lockfile`).
 - Model accuracy is not asserted. The fixture is small and synthetic.

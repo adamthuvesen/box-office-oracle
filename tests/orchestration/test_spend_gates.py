@@ -296,14 +296,49 @@ def test_register_local_model_cli_refuses_before_reading_artifacts(monkeypatch):
         registry_class.assert_not_called()
 
 
-@pytest.mark.parametrize("flag, expected", [([], False), (["--approved"], True)])
-def test_pipeline_cli_passes_approved_only_from_the_flag(monkeypatch, flag, expected):
+def test_pipeline_cli_refuses_before_starting_prefect(monkeypatch):
     from box_office.orchestration.flows import ml_pipeline
 
-    monkeypatch.setattr("sys.argv", ["box-office-pipeline", *flag])
+    monkeypatch.setattr("sys.argv", ["box-office-pipeline"])
+    with patch.object(ml_pipeline, "ml_pipeline") as flow:
+        with pytest.raises(ApprovalRequired, match=r"^refused:"):
+            ml_pipeline.main()
+        flow.assert_not_called()
+        flow.serve.assert_not_called()
+
+
+def test_pipeline_logic_still_requires_approval_without_the_cli():
+    from box_office.orchestration.flows import ml_pipeline
+
+    with (
+        patch.object(ml_pipeline, "require_training_image") as image,
+        patch.object(ml_pipeline, "run_data_phase") as data,
+        pytest.raises(ApprovalRequired),
+    ):
+        ml_pipeline.run_ml_pipeline_logic(logger=MagicMock())
+    image.assert_not_called()
+    data.assert_not_called()
+
+
+def test_pipeline_cli_forwards_explicit_approval(monkeypatch):
+    from box_office.orchestration.flows import ml_pipeline
+
+    monkeypatch.setattr("sys.argv", ["box-office-pipeline", "--approved"])
     with patch.object(ml_pipeline, "ml_pipeline") as flow:
         ml_pipeline.main()
-    assert flow.call_args.kwargs["approved"] is expected
+        flow.assert_called_once_with(environment="dev", approved=True)
+
+
+def test_serving_the_flow_does_not_grant_approval(monkeypatch):
+    from box_office.orchestration.flows import ml_pipeline
+
+    monkeypatch.setattr("sys.argv", ["box-office-pipeline", "--serve"])
+    with patch.object(ml_pipeline, "ml_pipeline") as flow:
+        ml_pipeline.main()
+        flow.serve.assert_called_once_with(
+            name="box-office-ml-pipeline", parameters={"environment": "dev", "approved": False}
+        )
+        flow.assert_not_called()
 
 
 def test_pipeline_refuses_a_missing_training_image_before_any_phase(monkeypatch):

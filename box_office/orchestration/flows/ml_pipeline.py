@@ -11,6 +11,8 @@ from box_office.sagemaker.sagemaker_train_job import require_training_image
 from box_office.utils.approval import require_approval
 from box_office.utils.env_setup import configure_environment
 
+PIPELINE_ACTION = "running the ML pipeline"
+
 
 def get_logger() -> RunLogger:
     """Get appropriate logger - always use Prefect logger when available."""
@@ -38,7 +40,7 @@ def run_ml_pipeline_logic(
     if logger is None:
         logger = get_logger()
 
-    require_approval("running the ML pipeline", approved)
+    require_approval(PIPELINE_ACTION, approved)
     require_training_image()
 
     logger.info("Running ML Pipeline with environment=%r", environment)
@@ -130,6 +132,8 @@ def main():
             parameters={"environment": args.environment, "approved": args.approved},
         )
     else:
+        # A rejected CLI run must not start a temporary Prefect server.
+        require_approval(PIPELINE_ACTION, args.approved)
         result = ml_pipeline(environment=args.environment, approved=args.approved)
         get_logger().info("Pipeline completed with result: %s", result)
 
