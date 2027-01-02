@@ -44,7 +44,7 @@ Every command that spends money or writes to production refuses until the caller
 - Random fixtures must be seeded (`np.random.default_rng(42)`).
 - Use `monkeypatch` for env-var changes; `tests/conftest.py` already restores host env at session end.
 
-Pull requests start `make check` and the credential-free synthetic verification and web build in parallel. The infra linters (actionlint, checkov), lean inference tests, coverage and dbt jobs still wait for `make check` to pass. Use `make slow` for the full local suite and offline dbt parse.
+Pull requests start `make check` and the credential-free synthetic verification and web build in parallel. CI collects coverage during the fast Python tests in `make check` using the synthetic settings from `tests/conftest.py`. The infra linters (actionlint, checkov), lean inference tests and dbt jobs wait for `make check` and its coverage report. Only the dbt job can use Snowflake credentials. Use `make slow` for the full local suite and offline dbt parse.
 
 Run one test file:
 

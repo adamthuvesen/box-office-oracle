@@ -23,4 +23,4 @@ Preconditions: none.
 ## Gotchas
 
 - Python clients do not use `PATH`, so the drive also sets a dead proxy and disables the AWS metadata endpoint. The temp HOME holds no credentials.
-- The pipeline refuses in the flow body, before any task runs.
+- The CLI refuses before calling Prefect. The flow body also checks approval before any task runs, including for runs started without the CLI.

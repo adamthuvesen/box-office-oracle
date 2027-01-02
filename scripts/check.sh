@@ -44,6 +44,9 @@ failed=0
 for i in "${!lane_names[@]}"; do
   if wait "${lane_pids[$i]}"; then
     echo "ok    ${lane_names[$i]}"
+    if [[ "${lane_names[$i]}" == fast-tests && -n "${GITHUB_ACTIONS:-}" ]]; then
+      cat "$log_dir/fast-tests.log"
+    fi
   else
     failed=1
     echo "FAIL  ${lane_names[$i]}" >&2

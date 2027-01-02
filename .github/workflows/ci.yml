@@ -56,7 +56,19 @@ jobs:
       run: make web-install
 
     - name: Run check
-      run: make check
+      # Measure the same hermetic suite once, without cloud credentials.
+      env:
+        PYTEST_ADDOPTS: --cov=box_office --cov-report=xml --cov-report=term-missing
+      run: |
+        make check
+        test -s coverage.xml
+
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f  # v7.0.0
+      with:
+        files: ./coverage.xml
+        disable_search: true
+        fail_ci_if_error: false
 
   infra-lint:
     if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
@@ -109,72 +121,6 @@ jobs:
 
     - name: Run inference tests without the train extra
       run: make test-inference-lean
-
-  coverage:
-    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
-    name: Coverage
-    needs: check
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-
-    - name: Set up Python
-      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405  # v6
-      with:
-        python-version: ${{ env.PYTHON_VERSION }}
-
-    - name: Install uv
-      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
-      with:
-        version: "0.13.5"
-
-    - name: Setup Snowflake Private Key for Tests
-      # Materialize via printf %s to ${RUNNER_TEMP}: keeps the key out of the
-      # workspace, off `set -x` output, and preserves PEM literal-\n payloads.
-      # Absent secret is not fatal: the unit/inference suite is hermetic and
-      # runs without Snowflake credentials (only integration/slow tests need them).
-      env:
-        SNOWFLAKE_PRIVATE_KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
-      run: |
-        if [ -z "$SNOWFLAKE_PRIVATE_KEY" ]; then
-          echo "::notice::SNOWFLAKE_PRIVATE_KEY not set; running hermetic tests without Snowflake credentials."
-          exit 0
-        fi
-        KEY_PATH="${RUNNER_TEMP}/snowflake_key.p8"
-        printf '%s' "$SNOWFLAKE_PRIVATE_KEY" > "$KEY_PATH"
-        chmod 600 "$KEY_PATH"
-        echo "SNOWFLAKE_PRIVATE_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
-        echo "Snowflake private key materialized at \$RUNNER_TEMP"
-
-    - name: Run tests with coverage
-      env:
-        # AWS Configuration
-        SAGEMAKER_ROLE_ARN: ${{ secrets.SAGEMAKER_ROLE_ARN }}
-        AWS_REGION: ${{ env.AWS_REGION }}
-        AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET || secrets.SAGEMAKER_BUCKET || secrets.S3_BUCKET_NAME }}
-
-        # Snowflake Configuration
-        SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
-        SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
-        SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE }}
-        SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
-        SNOWFLAKE_DATABASE: ${{ secrets.SNOWFLAKE_DATABASE }}
-        SNOWFLAKE_SCHEMA_RAW: ${{ secrets.SNOWFLAKE_SCHEMA_RAW }}
-        SNOWFLAKE_SCHEMA_STAGING: ${{ secrets.SNOWFLAKE_SCHEMA_STAGING }}
-        # SNOWFLAKE_PRIVATE_KEY_PATH is exported by the previous step via $GITHUB_ENV.
-        SNOWFLAKE_PRIVATE_KEY_PASSPHRASE: ${{ secrets.SNOWFLAKE_PRIVATE_KEY_PASSPHRASE }}
-      run: make test-coverage
-
-    - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f  # v7.0.0
-      with:
-        file: ./coverage.xml
-        fail_ci_if_error: false
 
   dbt-test:
     if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
