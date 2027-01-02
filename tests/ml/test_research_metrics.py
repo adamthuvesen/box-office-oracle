@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from box_office.ml.research_metrics import franchise_metrics, paired
+from box_office.ml.research_metrics import franchise_metrics, paired, review
 
 
 def panel() -> pd.DataFrame:
@@ -49,3 +49,44 @@ def test_bad_row_cannot_join_a_valid_group(column, value):
         paired(rows, "base", "trial")
     with pytest.raises(ValueError):
         franchise_metrics(rows, models=["base", "trial"], challenger="trial", cluster="brand")
+
+
+def test_review_requires_both_eras_and_retains_abstentions():
+    rows = pd.DataFrame(
+        {
+            "qid": list("abcdefghij"),
+            "brand": list("abcdefghij"),
+            "lead": 2,
+            "year": [2016] * 8 + [2023] * 2,
+            "gross_usd": 100.0,
+            "old": 150.0,
+            "new": 100.0,
+        }
+    )
+    ids = set(rows.qid)
+
+    def trial(data):
+        return review(data, "old", "new", expected=ids)
+
+    assert trial(rows)["qualifies_for_trial"]
+    assert not trial(rows.rename(columns={"new": "old", "old": "new"}))["qualifies_for_trial"]
+    for bad in (
+        rows.iloc[:-1],
+        rows.assign(qid="a"),
+        rows.assign(year=2018),
+        rows.assign(year=2025),
+        rows.assign(lead=3),
+        rows.assign(lead=[2, 7] * 5),
+    ):
+        with pytest.raises(ValueError, match="panel"):
+            trial(bad)
+
+    rows.loc[rows.year.eq(2023), "new"] = 170.0
+    result = trial(rows)
+    assert result["change_pct"] < -3 and result["late_pct"] > 5
+    assert not result["qualifies_for_trial"]
+    rows["new"] = rows.old
+    rows.loc[:2, "new"] = 100.0
+    only_three = trial(rows)
+    assert only_three["n"] == 10 and only_three["changed"] == 3
+    assert only_three["without_best_three_pct"] == 0 and not only_three["qualifies_for_trial"]

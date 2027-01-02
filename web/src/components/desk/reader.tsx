@@ -25,9 +25,11 @@ type Props = {
   data?: Intelligence | null;
   invalid: boolean;
   films: Film[];
+  extraCount: number;
   charts: Chart[];
   archiveDate?: string;
   forecastDate?: string;
+  stageError?: boolean;
 };
 
 export function Reader(props: Props) {
@@ -49,6 +51,11 @@ export function Reader(props: Props) {
           </header>
         </div>
         <main>
+          {props.stageError && (
+            <p className="wrap" role="status">
+              Forecast updates could not be verified. Showing the original estimates.
+            </p>
+          )}
           {!data ? (
             <div className="wrap plain">
               <h1>{invalid ? "Unable to verify this edition" : "No research snapshot"}</h1>
@@ -97,6 +104,7 @@ function Overview({
   films,
   charts,
   archiveDate,
+  extraCount,
   forecastDate,
 }: Props & { data: Intelligence }) {
   const [year, setYear] = useState(0);
@@ -211,7 +219,7 @@ function Overview({
                 Compare <Icon name="compare" size={16} />
               </Link>
             </div>
-            <small className="caption">Early worldwide estimates · US opening dates</small>
+            <small className="caption">Featured ranks · Worldwide estimates · US openings</small>
             {films.length ? (
               films.slice(0, 5).map((f) => (
                 <Link className="strip" prefetch={false} key={f.id} href={dossier(f.id)}>
@@ -230,11 +238,15 @@ function Overview({
                 className="jump"
                 href={"/forecasts/compare?a=" + tight[0].first.id + "&b=" + tight[0].second.id}
               >
-                Closest in the top five · #{tight[0].first.rank} vs #{tight[0].second.rank}{" "}
+                Closest in the featured top five · #{tight[0].first.rank} vs #{tight[0].second.rank}{" "}
                 <Icon name="up" size={14} />
               </Link>
             )}
-            <Jump href="/forecasts">Full forecast slate</Jump>
+            <Jump href="/forecasts">
+              {extraCount && films.length
+                ? "Explore all " + (extraCount + films.length) + " releases"
+                : "Full forecast slate"}
+            </Jump>
           </section>
         </div>
         <div className="deskColumns secondary">
@@ -276,8 +288,8 @@ function Overview({
           <p>
             Release charts use reported TMDB revenue as of {archiveDate ?? "an unavailable date"}.
             The worldwide archive covers selected films through 2023. Early forecasts
-            {forecastDate ? " from " + forecastDate : ""} use franchise history. Audience readings
-            are tracked separately.
+            {forecastDate ? " from " + forecastDate : ""} use franchise history. Later estimates can
+            reflect sustained readership and revisions to domestic opening projections.
           </p>
           <Jump href="/accuracy">How accurate are the forecasts?</Jump>
         </section>

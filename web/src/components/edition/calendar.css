@@ -1,0 +1,330 @@
+.edition .forecastPage {
+  .releaseTabs ~ .ledger {
+    scroll-margin-top: 54px;
+  }
+  .releaseJump {
+    color: var(--tone);
+    white-space: nowrap;
+    min-height: 24px;
+  }
+  .releaseJump:hover,
+  .releaseDate a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .releaseTabs {
+    display: flex;
+    gap: clamp(18px, 3vw, 44px);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .releaseTabs button {
+    min-height: 46px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .releaseTabs span {
+    font: 11px var(--mono);
+  }
+  .releaseTabs button[aria-pressed="true"] {
+    border-color: var(--tone);
+    color: var(--tone);
+  }
+  .releaseTools {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(210px, 1fr) auto minmax(0, auto) auto;
+    gap: 12px;
+  }
+  .releaseTools label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: var(--muted);
+    border-bottom: 1px solid var(--rule);
+  }
+  .releaseTools label:focus-within {
+    box-shadow: 0 1px var(--tone);
+    border-color: var(--tone);
+  }
+  .releaseTools input {
+    min-width: 0;
+    width: 100%;
+    height: 40px;
+    outline: none;
+    color: var(--ink);
+    font-size: 16px;
+  }
+  .releaseTools input::placeholder {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .releaseTools select {
+    border-radius: 24px;
+    min-width: 0;
+    max-width: 245px;
+    width: 100%;
+    height: 40px;
+  }
+  .peerNote {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 12px;
+  }
+  .releaseReport .peerNote {
+    margin-top: 12px;
+    padding-left: 16px;
+    border-left: 2px solid var(--tone);
+  }
+  .releaseSummary {
+    min-height: 44px;
+  }
+  .releaseRow {
+    display: grid;
+    grid-template-columns: 5% minmax(0, 1fr) 13% 20% 22% 4%;
+    gap: 0;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: center;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .releaseRow.micro {
+    padding: 8px 0;
+    font-size: 10px;
+  }
+  .releaseRow > span:nth-child(3),
+  .releaseRow > span:nth-child(4) {
+    padding-right: 14px;
+  }
+  .releaseRow .mono,
+  .releaseRow > span:nth-child(4),
+  .releaseRow svg {
+    color: var(--muted);
+  }
+  .releaseRow > span:nth-child(5) {
+    text-align: right;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+  .releaseRow strong,
+  .compRow strong,
+  .issueRow strong {
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    font-size: clamp(17px, 1.35vw, 22px);
+  }
+  .releaseRow strong {
+    min-width: 4.7em;
+  }
+  .releaseRow svg {
+    justify-self: end;
+  }
+  a.releaseRow:hover,
+  .compRow:is(button):hover {
+    background: var(--wash);
+  }
+  a.releaseRow:hover svg {
+    color: var(--tone);
+  }
+  .grossMeter {
+    height: 1px;
+    background: var(--rule);
+    flex: 1;
+  }
+  .grossMeter i {
+    height: 3px;
+    transform: translateY(-1px);
+    min-width: 1px;
+    background: var(--tone);
+    display: block;
+  }
+  .releaseReport {
+    .marquee > .wrap {
+      min-height: 0;
+      padding: clamp(40px, 5vw, 90px) 0 0;
+    }
+    .releaseBill {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6vw;
+      align-items: center;
+      padding: 26px 0 42px;
+    }
+    h1,
+    .releaseBill b {
+      font: 400 clamp(54px, 6.3vw, 110px)/0.98 var(--serif);
+      letter-spacing: -0.05em;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    h1:focus {
+      outline: none;
+    }
+    .releaseBill > div:last-child {
+      text-align: right;
+    }
+    .releaseBill b {
+      color: var(--tone);
+      display: block;
+      margin-top: 8px;
+    }
+    .releaseBill p {
+      color: var(--muted);
+      margin-top: 14px;
+    }
+    .releaseDate {
+      border-top: 1px solid var(--rule);
+      padding: 16px 0;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+    .releaseDate a {
+      color: var(--tone);
+      overflow-wrap: anywhere;
+    }
+    .reportBody {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+    h3 {
+      font: 400 28px var(--serif);
+      margin: 32px 0 12px;
+    }
+    .compRow {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 74px;
+      gap: 20px;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--rule);
+      text-align: left;
+    }
+    .compRow strong {
+      text-align: right;
+    }
+    .compRow .grossMeter i {
+      background: var(--muted);
+    }
+    .compRow[aria-pressed="true"],
+    .compRead strong {
+      color: var(--tone);
+      font-weight: 500;
+    }
+    .compRow[aria-pressed="true"] .grossMeter i {
+      background: var(--tone);
+    }
+    .focal {
+      font-weight: 550;
+    }
+    .focal .grossMeter i {
+      background: var(--ink);
+    }
+    .compRead {
+      margin: 20px 0 10px;
+    }
+    .issueRow {
+      border-top: 1px solid var(--rule);
+      padding: 14px 0;
+    }
+    .returnRelease {
+      min-height: 70px;
+    }
+  }
+  @media (max-width: 950px) {
+    .releaseReport .reportBody {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .releaseRow {
+      grid-template-columns: 6% minmax(0, 1fr) 15% 23% 16% 4%;
+    }
+    .releaseRow .grossMeter {
+      display: none;
+    }
+  }
+  @media (max-width: 750px) {
+    .releaseTools {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .releaseTools label {
+      grid-column: 1/-1;
+    }
+    .releaseTools select {
+      font-size: 12px;
+      padding: 0 6px;
+    }
+    .releaseRow {
+      grid-template-columns: 32px minmax(0, 1fr) 90px;
+      padding: 14px 0;
+    }
+    .releaseRow .ledgerTitle {
+      grid-column: 2;
+      padding-right: 6px;
+      font-size: 20px;
+      line-height: 1.13;
+    }
+    .releaseRow .ledgerTitle small {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+    }
+    .releaseRow > span:nth-child(3),
+    .releaseRow > span:nth-child(4),
+    .releaseRow svg {
+      display: none;
+    }
+    .releaseRow.micro {
+      letter-spacing: 0;
+      font-size: 9px;
+    }
+    .releaseRow .mono {
+      font-size: 11px;
+    }
+    .releaseReport .releaseBill {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 22px 28px;
+    }
+    .releaseReport .releaseBill > div:last-child {
+      text-align: left;
+    }
+    .releaseReport h1 {
+      font-size: clamp(40px, 11vw, 62px);
+    }
+    .releaseReport .compRow {
+      gap: 12px;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) 62px;
+    }
+    .releaseTabs {
+      font-size: 13px;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .releaseTabs button {
+      gap: 5px;
+    }
+    .releaseIndex .ledgerHead {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .releaseIndex .matchLink {
+      font-size: 12px;
+      gap: 5px;
+      min-height: 32px;
+    }
+  }
+  @media (max-width: 370px) {
+    .releaseTabs {
+      font-size: 12px;
+      gap: 6px;
+    }
+    .releaseTools select {
+      font-size: 11px;
+      padding: 0 2px;
+    }
+  }
+}

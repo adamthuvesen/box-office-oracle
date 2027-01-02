@@ -81,7 +81,7 @@ export function Step({
         onClick={() => choose(films[(film.rank + films.length - 2) % films.length])}
       />
       <span className="mono">
-        {num(film.rank)} / {films.length}
+        Featured {num(film.rank)} / {films.length}
       </span>
       <Btn name="next" label="Next film" onClick={() => choose(films[film.rank % films.length])} />
     </div>
@@ -168,8 +168,16 @@ export function Menu({ method, close }: { method: boolean; close: () => void }) 
         <article>
           <h2>Before opening night</h2>
           <p>
-            Ten US release dates, with estimated worldwide theatrical receipts in nominal USD.
-            Historical comparisons use the same worldwide measure. Missing grosses are omitted.
+            The full slate ranks estimated worldwide theatrical receipts in nominal USD. Each
+            release shows its tracked market. The featured films use US dates and have a separate
+            ranking for comparisons and budget scenarios. Historical comparisons use the same
+            worldwide measure. Missing grosses are omitted.
+          </p>
+          <h3>All releases</h3>
+          <p>
+            Early estimates use different methods according to the available evidence. Open a
+            release to see its basis and comparable films. Small differences in rank are uncertain.
+            Films awaiting an estimate have no rank.
           </p>
           <h3>Franchise model</h3>
           <p>
@@ -183,21 +191,24 @@ export function Menu({ method, close }: { method: boolean; close: () => void }) 
             for Doomsday and the approximate worldwide gross reported by Variety for Across the
             Spider-Verse. The team profile stays fixed as assumed production cost changes.
           </p>
-          <h3>Frozen slate</h3>
+          <h3>Original research</h3>
           <p>
             The original research snapshot uses a default for missing runtime. Its scenarios also
             vary the creative team and studio profile where there are two eligible films.
           </p>
           <h3>How to read the span</h3>
           <p>
-            The central estimate uses the median recorded budget of up to three recent installments
-            and the original reference team. Each span covers saved runs at 70%, 100% and 135% of
-            that cost. It has no probability attached. Actual spending and final gross remain
-            unknown.
+            The original budget case uses the median recorded budget of up to three recent
+            installments and the original reference team. Each span covers saved runs at 70%, 100%
+            and 135% of that cost. It has no probability attached. Actual spending and final gross
+            remain unknown.
           </p>
           <p>
-            These early estimates exclude the campaign or readership adjustments of a four-week
-            forecast. Evidence for recent releases is limited, especially for animated franchises.
+            Each estimate can change until the first tracked opening. A franchise specialist adjusts
+            for growth or a long gap when the previous film is comparable. Campaign updates use
+            sustained readership. In the final week, two comparable domestic opening projections let
+            us apply tracking and readership to the original estimate. With less evidence, we retain
+            the specialist. These rules are separate from the historical four-week model.
           </p>
           <small>
             Private research · Worldwide records from the local research archive. The separate TMDB

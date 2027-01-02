@@ -36,9 +36,11 @@ export function Matchup({
   const chosen = pair.map(
     (f, i) => f.cases.find((c) => String(c.pct) === params.get("cost" + i)) ?? f.cases[0],
   );
-  const delta = chosen[0].value - chosen[1].value;
+  const testing = params.has("cost0") || params.has("cost1");
+  const values = pair.map((f, i) => (testing ? chosen[i].value : f.base));
+  const delta = values[0] - values[1];
   const central = race(a.base, b.base);
-  const high = Math.max(1e9, a.hi, b.hi);
+  const high = Math.max(1e9, a.hi, b.hi, ...values);
   const shift = (i: number, id: number, pct: number) => {
     const next = new URLSearchParams({
       a: String(a.id),
@@ -48,6 +50,10 @@ export function Matchup({
     });
     next.set(i ? "b" : "a", String(id));
     next.set("cost" + i, String(pct));
+    if (!testing && id !== pair[i].id) {
+      next.delete("cost0");
+      next.delete("cost1");
+    }
     history.replaceState(null, "", "/forecasts/compare?" + next);
   };
   return (
@@ -65,8 +71,8 @@ export function Matchup({
         Head to <em>head</em>
       </h1>
       <p className="lede">
-        Default slate · {asOf} · Worldwide USD. Change either assumed production budget to test how
-        the gap moves.
+        {testing ? "Original budget cases · " + asOf : "Current forecasts"} · Worldwide USD. Select
+        a budget to compare the original scenarios.
       </p>
       {central.close && (
         <p className="raceCaption">
@@ -86,7 +92,7 @@ export function Matchup({
         {pair.map((f, i) => {
           const s = data.signals.find((row) => row.id === f.id);
           const brand = data.brands.find((row) => row.name === s?.brand);
-          const run = chosen[i];
+          const run = { ...chosen[i], value: values[i] };
           return (
             <section key={i}>
               <Image src={"/slate/" + f.id + ".webp"} alt="" unoptimized width={840} height={260} />
@@ -108,18 +114,26 @@ export function Matchup({
                 <Icon name="up" size={14} />
               </Link>
               <small>
-                #{f.rank} · {cash(f.base)} estimate · {date(f)} US
+                Featured #{f.rank} · {cash(f.base)} estimate · {date(f)} US
               </small>
               <div className="seg" role="group" aria-label={f.title + " budget"}>
                 {[70, 100, 135].map((n) => (
-                  <button key={n} onClick={() => shift(i, f.id, n)} aria-pressed={run.pct === n}>
+                  <button
+                    key={n}
+                    onClick={() => shift(i, f.id, n)}
+                    aria-pressed={testing && run.pct === n}
+                  >
                     {n}%
                   </button>
                 ))}
               </div>
-              <small>Assumed cost · {cost(run.budget)}</small>
+              <small>
+                {testing
+                  ? "Assumed cost · " + cost(run.budget)
+                  : (f.latest?.stage ?? "Early") + " forecast"}
+              </small>
               <span className="bigNumber">{cash(run.value)}</span>
-              <div className="micro">Scenario gross</div>
+              <div className="micro">{testing ? "Scenario gross" : "Worldwide estimate"}</div>
               <div className="ruler">
                 <i style={{ width: (run.value / high) * 100 + "%" }} />
                 <b style={{ left: (1e9 / high) * 100 + "%" }} />
@@ -154,18 +168,22 @@ export function Matchup({
       </div>
       <div className="verdict" aria-live="polite">
         {delta === 0 ? (
-          "These scenarios are level."
+          testing ? (
+            "These scenarios are level."
+          ) : (
+            "The forecasts are level."
+          )
         ) : (
           <>
-            {pair[delta > 0 ? 0 : 1].title} leads by <em>{differenceText(Math.abs(delta))}</em> in
-            this scenario.
+            {pair[delta > 0 ? 0 : 1].title} leads by <em>{differenceText(Math.abs(delta))}</em>
+            {testing ? " in this scenario." : "."}
           </>
         )}
       </div>
       <p>
         These are saved budget scenarios, with no probability attached. They leave the default
-        estimates and ranks unchanged. The ruler marks $1B. Brand strength and readership are
-        independent context.
+        estimates and ranks unchanged. The ruler marks $1B. Current forecasts may include later
+        updates.
       </p>
     </div>
   );

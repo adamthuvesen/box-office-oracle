@@ -17,7 +17,12 @@ Run research commands from the repository root with `uv run --no-sync python -m 
 | `anchor_forecast.py` | Replay [anchored follow-up estimates](../docs/adr/0010-anchored-forecasts.md) separately from four-week updates |
 | `track_releases.py` | Preserve a [release snapshot](../docs/adr/0015-release-snapshots.md) from dated local sources |
 | `screen_worldwide.py` | Screen worldwide totals for conflicting evidence |
+| `rolling_forecast.py` | [Replay eight forecast dates](../docs/rolling-forecast.md) with mature histories |
+| `public_evidence.py` | [Rehearse public-only collection and offline verification](../docs/public-evidence.md) in an isolated directory |
+| `capture_slate.py` | [Capture dated evidence](../docs/capture-slate.md) for active films before opening |
 | `forward.py` | [Replay the forecast ledger](../docs/forward.md), capture a reviewed checkpoint or record a verified outcome |
+| `release_calendar.py` | [Discover 2027 releases and issue early estimates](../docs/release-calendar.md) outside the featured slate |
+| `stages.py` | [Record and replay current forecasts](../docs/forecast-stages.md) using reviewed financial revisions, readership and domestic tracking |
 | `forecast_checkpoints.py` | Calculate independent readership trials from dated local evidence |
 | `forecast_ledger.py` | Enforce issue windows, preserve original entries and validate reviewed outcomes |
 

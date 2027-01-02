@@ -128,9 +128,15 @@ A [research adjustment](docs/adr/0017-continuation-comparisons.md) based on the 
 
 **Genre charts** rank genres by the median receipts of listed titles in one archive and selected release years. Each film contributes once to every genre listed for it. These groupings use archive labels independently of the model vocabulary.
 
-**Early challenger** is the saved pre-release research run that excludes runtime and holds the reference team fixed as the budget varies. The **frozen slate** preserves the original 2027 research with its original runtime treatment and team scenarios. Both omit the screened four-week adjustments.
+**Early challenger** is the saved pre-release research run that excludes runtime and holds the reference team fixed as the budget varies. The **original research** snapshot preserves the original 2027 research with its original runtime treatment and team scenarios. Both omit the screened four-week adjustments.
 
-**Scenario span** covers the minimum and maximum nominal worldwide grosses across the saved assumptions for one movie in one snapshot. It carries no probability. The central run determines the slate rank.
+**Scenario span** covers the minimum and maximum nominal worldwide grosses across the saved assumptions for one movie in one snapshot. It carries no probability. Budget choices leave the current forecast and its rank unchanged.
+
+**Release calendar**
+The broader set of dated releases in Edition. A [calendar estimate](docs/adr/0023-release-calendar.md) is an early worldwide estimate. A listing may remain unranked until its identity, theatrical date and supporting evidence are adequate.
+
+**Forecast stage**
+The [current worldwide estimate](docs/adr/0022-forecast-stages.md) starts with Early financial evidence. Campaign adds sustained attention and Final can incorporate revisions to opening projections. With comparable opening projections, the final model uses the original financial estimate plus tracking and readership. Otherwise the franchise specialist remains active where supported. The latest issued estimate determines the current rank. Each issue remains available for evaluation.
 
 **Relative readership**
 The ratio of median daily English Wikipedia user views for two films at the same lead before their respective first tracked openings. See [the edition data boundaries](docs/adr/0020-edition-evidence.md).
@@ -140,3 +146,6 @@ Two unrounded central worldwide estimates less than 25% apart, measured from the
 
 **Readership trial**
 A separately recorded experimental estimate using sustained English Wikipedia readership before the first monitored opening. It leaves the early forecast and the screened four-week model unchanged.
+
+**Rolling origin**
+A [historical forecast date](docs/adr/0021-rolling-origins.md) set a fixed number of days before each film's recorded opening. The eligible history can grow between releases in the same year.

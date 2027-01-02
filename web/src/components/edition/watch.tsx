@@ -4,13 +4,13 @@ import { type Signal, median } from "@/lib/intelligence";
 import { Icon } from "./controls";
 
 const notes = [
-  "Doomsday is the next direct comparison. Its theatrical run is too recent to use here.",
+  "The original estimate predates a mature worldwide gross for Doomsday, the next direct comparison.",
   "Both earlier releases follow the same characters in the animated series.",
   "The main story resumes after a long break. The Puss in Boots films follow a different lead.",
   "Solo offers a standalone comparison. A numbered saga finale can draw a different audience.",
   "Collision Course is the last main theatrical entry. Streaming spin-offs are excluded.",
   "The Hobbit is a live-action Middle-earth reference. A new story about Gollum has no direct predecessor.",
-  "The 2025 live-action film starts this sequence. The current estimate borrows from the animated trilogy.",
+  "The 2025 live-action film starts this sequence. The original estimate borrows from the animated trilogy.",
   "The third film continues the same theatrical series, but falls outside the gross archive.",
   "Across the Spider-Verse follows the same animated storyline. The budget assumption comes from the first film.",
   "The New Empire continues the crossover. Standalone Godzilla films follow different storylines.",
@@ -59,7 +59,7 @@ export function ForecastWatch({
         <p>{notes[film.id]}</p>
         <dl>
           <div>
-            <dt>Gross used</dt>
+            <dt>Original reference</dt>
             <dd>
               {prior.title} · {cash(prior.value)}
             </dd>
@@ -83,7 +83,7 @@ export function ForecastWatch({
         </dl>
       </div>
       <div>
-        <div className="micro">Readership trial</div>
+        <div className="micro">Earlier readership study</div>
         <h2>
           {last
             ? "Trial estimate · " + cash(last.value)
@@ -95,14 +95,14 @@ export function ForecastWatch({
         </h2>
         <p>
           {proxy
-            ? "The estimate uses a related series, so readership cannot trigger a trial."
+            ? "This earlier study excludes related series."
             : last
-              ? "This experimental estimate uses sustained readership. The slate stays fixed."
+              ? "This separate comparison uses a different readership rule."
               : next
                 ? "Timing follows the first tracked opening on " +
                   dayLabel(watch.opening) +
-                  ". The early estimate stays fixed."
-                : "No reading was saved before the deadline. The early estimate stands."}
+                  ". This study is independent of the current forecast."
+                : "No reading was saved for this study before its deadline."}
         </p>
         {last && (
           <small>

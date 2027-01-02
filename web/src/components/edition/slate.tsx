@@ -1,3 +1,4 @@
+import { UpcomingCheck } from "./forecast-path";
 import type { CloseRecord } from "@/lib/watch";
 import Link from "next/link";
 import Image from "next/image";
@@ -21,6 +22,7 @@ type FeatureProps = Actions & {
   film: Film;
   films: Film[];
   detail: boolean;
+  count?: number;
   step: (v: Film) => void;
   saved: boolean;
   back: () => void;
@@ -30,6 +32,7 @@ const art = (f: Film) => "/slate/" + f.id + ".webp";
 export function EditionFeature({
   film,
   detail,
+  count,
   step,
   read,
   saved,
@@ -60,6 +63,10 @@ export function EditionFeature({
                 <Icon name="prev" size={16} />
                 Back to slate
               </button>
+            ) : count ? (
+              <a href="#slate" className="releaseJump">
+                {count} releases ↓
+              </a>
             ) : (
               <span>In focus</span>
             )}
@@ -74,17 +81,24 @@ export function EditionFeature({
               </>
             )}
           </h1>
-          <p>{introduction(film.id, source)}</p>
+          <p>
+            {film.latest
+              ? (film.latest.reason ??
+                (film.latest.confirmed
+                  ? "Sustained readership and rising opening projections support a stronger worldwide forecast."
+                  : "The latest estimate reflects evidence collected before opening. The forecast timeline shows each revision."))
+              : introduction(film.id, source)}
+          </p>
         </div>
         <div className="billBase line">
           <div className="facts">
             <div>
-              <small className="micro">Early worldwide est.</small>
+              <small className="micro">{film.latest?.stage ?? "Early"} worldwide est.</small>
               <b>{cash(film.base)}</b>
             </div>
             {detail ? (
               <div className="bounds">
-                <small className="micro">Scenario span</small>
+                <small className="micro">Budget scenarios</small>
                 <b>{span(film)}</b>
               </div>
             ) : (
@@ -122,10 +136,12 @@ export function EditionIndex({
   order,
   scale,
   record,
+  now,
   source,
 }: Actions & {
   source: Source;
   rows: Film[];
+  now: number;
   record?: CloseRecord;
   saved: number[];
   only: boolean;
@@ -156,7 +172,7 @@ export function EditionIndex({
     <section className="wrap ledger" id="slate">
       <div className="line ledgerHead">
         <h2 tabIndex={-1}>
-          {only ? "Shortlist" : "The 2027 slate"} <sup>{num(rows.length)}</sup>
+          {only ? "Shortlist" : "Featured films"} <sup>{num(rows.length)}</sup>
         </h2>
         <div className="sort">
           {!only && (
@@ -164,7 +180,7 @@ export function EditionIndex({
               <Icon name="compare" size={16} /> <span>Compare</span>
             </Link>
           )}
-          {only && <button onClick={() => filter(false)}>All films</button>}
+          {only && <button onClick={() => filter(false)}>Featured films</button>}
           <select
             value={sort}
             aria-label="Order films"
@@ -178,6 +194,7 @@ export function EditionIndex({
       </div>
       {rows.length > 0 ? (
         <div className="register">
+          <UpcomingCheck films={rows} now={now} read={read} />
           {races.length > 0 && (
             <details className="raceNotes" key={source}>
               <summary>
@@ -239,7 +256,7 @@ export function EditionIndex({
             <span>Rank</span>
             <span>Film</span>
             <span>US opening</span>
-            <span>Scenario span</span>
+            <span>Budget scenarios</span>
             <span>Worldwide est.</span>
           </div>
           {rows.map((v, i) => (
@@ -276,7 +293,18 @@ export function EditionIndex({
                 </span>
                 <strong>
                   {cash(v.base)}
-                  {nearest(v)}
+                  {v.latest ? (
+                    <small className="raceTag">
+                      {v.latest.stage} ·{" "}
+                      {new Date(v.latest.issued).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        timeZone: "UTC",
+                      })}
+                    </small>
+                  ) : (
+                    nearest(v)
+                  )}
                 </strong>
               </button>
               <Btn
@@ -291,16 +319,16 @@ export function EditionIndex({
             </div>
           ))}
           <small className="scopeNote">
-            Ranks use the central worldwide estimates. Actual grosses can fall outside the scenarios
-            in each dossier.
+            Ranks here compare featured films only. Actual grosses can fall outside the scenarios in
+            each dossier.
           </small>
         </div>
       ) : (
         <div className="empty">
           <h3>Your shortlist is empty</h3>
-          <p>Use the bookmark beside any film to save it here.</p>
+          <p>Use the bookmark beside a featured film to save it here.</p>
           <button className="cta" onClick={() => filter(false)}>
-            Browse all films
+            Browse featured films
           </button>
         </div>
       )}

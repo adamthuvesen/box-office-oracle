@@ -15,11 +15,19 @@ describe("data loaders without a web/data snapshot", () => {
   });
 
   it("returns null so the pages render the empty state", async () => {
-    const { loadHistory, loadSlate, loadModelMeta, loadMovie, loadMovies, loadOraclePredictions } =
-      await import("@/lib/data");
+    const {
+      loadCalendar,
+      loadHistory,
+      loadSlate,
+      loadModelMeta,
+      loadMovie,
+      loadMovies,
+      loadOraclePredictions,
+    } = await import("@/lib/data");
 
     expect(await loadHistory(false)).toBeNull();
     expect(await loadHistory(true)).toBeNull();
+    expect(await loadCalendar()).toBeNull();
     expect(await loadSlate()).toBeNull();
     expect(await loadMovies()).toBeNull();
     expect(await loadOraclePredictions()).toBeNull();

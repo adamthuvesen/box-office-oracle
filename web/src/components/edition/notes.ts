@@ -50,7 +50,7 @@ const early: Record<number, string> = {
   8: "The estimate sits just above Into the Spider-Verse and well below the reported gross for its sequel.",
 };
 const franchise = [
-  "Secret Wars leads the slate. Its estimate sits between Infinity War and Endgame. Doomsday has no eligible gross in this snapshot.",
+  "The initial estimate sits between Infinity War and Endgame. Doomsday has no eligible gross in that comparison.",
   "Both previous films passed a billion dollars worldwide. The third film’s central estimate falls between the two.",
   "After seventeen years away, Shrek returns with a central estimate above the last installment and below Shrek 2.",
   "Starfighter draws on the wider Star Wars series. A new story and cast make that comparison less certain.",
