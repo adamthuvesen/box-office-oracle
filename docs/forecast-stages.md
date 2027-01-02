@@ -1,6 +1,6 @@
 # Update a 2027 forecast locally
 
-Edition reads `web/data/stages.json` on request. The update command operates on private local data. Run it from the repository root with the project environment active. The command itself is event driven. The scheduled review uses the checks below. Reload the page after a successful issue.
+Only a local research preview started with `ORACLE_RESEARCH_PREVIEW=1` reads `web/data/stages.json` on request. The update command operates on private local data. Run it from the repository root with the project environment active. The command itself is event driven. The scheduled review uses the checks below. Reload the page after a successful issue.
 
 ## Prepare once
 
@@ -11,9 +11,9 @@ Use the reviewed [forward ledger](forward.md) in `docs/internal/forward` and mat
 
 Run `python -m scripts.stages --init` once. The versioned plan in `plan-v2.json` pins the inputs and scoring code. Initialize v2 only on an empty event directory. Retain the prior plan for audit. Preserve the plan and all issues. Use `python -m scripts.stages` without arguments for offline replay and export. If the release schedule or inputs change, suspend collection and review the plan before starting a new version. Never overwrite an earlier issue.
 
-## Promote the reviewed financial model
+## Optional specialist comparison in a separate research ledger
 
-Run `python -m scripts.stages --promote docs/internal/origins/competition/forward.csv` once after initialization. The financial competition export must match its adjacent SHA-256 manifest and every ledger entry. Only central estimates with a verified direct predecessor can change. Preserve the six unchanged originals and every budget case. A second identical promotion is idempotent. Never use promotion to replace later issues.
+Skip this step for the active ledger. Only in an isolated research copy, run `python -m scripts.stages --promote docs/internal/origins/competition/forward.csv` once after initialization. The financial competition export must match its adjacent SHA-256 manifest and every ledger entry. Only central estimates with a verified direct predecessor can change. Preserve the six unchanged originals and every budget case. A second identical promotion is idempotent. Never use promotion to replace later issues.
 
 ## Scheduled review
 

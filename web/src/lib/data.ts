@@ -51,6 +51,7 @@ export async function loadMovie(tmdbId: number): Promise<Movie | null> {
 }
 
 export async function loadSlate(): Promise<Slate | null> {
+  if (process.env.ORACLE_RESEARCH_PREVIEW !== "1") return readJson("slate-2027.json", slateSchema);
   const [slate, updates, watch] = await Promise.all([
     readJson("slate-2027.json", slateSchema),
     readJson("stages.json", stageSchema).catch(() => undefined),
@@ -100,6 +101,7 @@ export function loadWatch() {
   return readJson("watch-2027.json", watchSchema);
 }
 
-export function loadCalendar() {
+export async function loadCalendar() {
+  if (process.env.ORACLE_RESEARCH_PREVIEW !== "1") return null;
   return readJson("calendar-2027.json", calendarSchema);
 }

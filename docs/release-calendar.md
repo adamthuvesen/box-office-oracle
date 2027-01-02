@@ -1,6 +1,6 @@
 # Refresh the 2027 calendar
 
-Run from the local checkout with the private research archives available. The [calendar model](adr/0023-release-calendar.md) reads the featured IDs from `docs/internal/forward/start.json`, reviewed history under `docs/internal/{early,franchise,strength}`, the worldwide export, and checksummed credits under `../box-office-oracle-gate-zero/docs/internal/atlas` (override with `--atlas`).
+The calendar is visible only with `ORACLE_RESEARCH_PREVIEW=1` on a local server. Run from the local checkout with the private research archives available. The [calendar model](adr/0023-release-calendar.md) reads the featured IDs from `docs/internal/forward/start.json`, reviewed history under `docs/internal/{early,franchise,strength}`, the worldwide export, and checksummed credits under `../box-office-oracle-gate-zero/docs/internal/atlas` (override with `--atlas`).
 
 ```sh
 .venv/bin/python -m scripts.release_calendar --collect

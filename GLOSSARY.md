@@ -136,7 +136,7 @@ A [research adjustment](docs/adr/0017-continuation-comparisons.md) based on the 
 The broader set of dated releases in Edition. A [calendar estimate](docs/adr/0023-release-calendar.md) is an early worldwide estimate. A listing may remain unranked until its identity, theatrical date and supporting evidence are adequate.
 
 **Forecast stage**
-The [current worldwide estimate](docs/adr/0022-forecast-stages.md) starts with Early financial evidence. Campaign adds sustained attention and Final can incorporate revisions to opening projections. With comparable opening projections, the final model uses the original financial estimate plus tracking and readership. Otherwise the franchise specialist remains active where supported. The latest issued estimate determines the current rank. Each issue remains available for evaluation.
+The [current worldwide estimate](docs/adr/0022-forecast-stages.md) starts with Early financial evidence. Campaign adds sustained attention and Final can incorporate revisions to opening projections. With comparable opening projections, the final model uses the original financial estimate plus tracking and readership. Otherwise the franchise specialist remains active where supported. The latest issued estimate determines the research preview rank. Default rankings retain the saved snapshot. Each issue remains available for evaluation.
 
 **Relative readership**
 The ratio of median daily English Wikipedia user views for two films at the same lead before their respective first tracked openings. See [the edition data boundaries](docs/adr/0020-edition-evidence.md).

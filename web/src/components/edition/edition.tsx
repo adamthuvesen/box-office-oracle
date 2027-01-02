@@ -235,7 +235,11 @@ export function Edition({
                   value={source}
                   onChange={(e) => changeSource(e.target.value)}
                 >
-                  {slate.films[0]?.retention && <option value="retention">Current forecast</option>}
+                  {slate.films[0]?.retention && (
+                    <option value="retention">
+                      {slate.paths ? "Research preview" : "Franchise forecast"}
+                    </option>
+                  )}
                   <option value="early">Early challenger</option>
                   <option value="frozen">Original research</option>
                 </select>
@@ -281,14 +285,11 @@ export function Edition({
                       Shortlist <span>{saved.length}</span>
                     </button>
                   </div>
-                ) : (
+                ) : calendar === undefined ? (
                   <small className="wrap" role="status">
-                    {calendar === undefined
-                      ? "The release calendar could not be validated."
-                      : "Expanded calendar unavailable."}{" "}
-                    Showing featured films.
+                    The release calendar could not be validated. Showing featured films.
                   </small>
-                ))}
+                ) : null)}
               {!detail && params.has("release") && (
                 <p className="wrap" role="status">
                   This release is unavailable in the current calendar.
