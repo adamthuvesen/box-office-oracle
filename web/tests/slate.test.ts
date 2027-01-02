@@ -1,3 +1,12 @@
+import {
+  calendarSchema,
+  rankReleases,
+  additions,
+  initialFilter,
+  filterReleases,
+  type Release,
+} from "@/lib/calendar";
+import { nextCheck, stageFilm } from "@/lib/stages";
 import { describe, expect, it } from "vitest";
 import {
   race,
@@ -89,6 +98,45 @@ it("prefers a complete retention panel and preserves earlier snapshots", () => {
   const results = rankFilms(slate, "retention");
   expect(results[0]).toMatchObject({ base: 600, lo: 570, hi: 635, rank: 1 });
   expect(results[2].borrowed).toBe(true);
+  const issue = {
+    issued: "2027-01-11T23:59:59Z",
+    stage: "Final",
+    anchor: 750,
+    value: 750,
+    reason: "Reviewed budget change",
+    ranks: {},
+    ratio: null,
+    midpoints: null,
+    confirmed: false,
+    readLead: null,
+  };
+  const revised = stageFilm.parse({
+    title: results[2].title,
+    opening: "2027-01-12",
+    original: 598,
+    history: [issue],
+  });
+  const updated = { ...slate, paths: [revised] };
+  expect(rankFilms(updated, "retention")[0]).toMatchObject({
+    rank: 1,
+    id: 2,
+    base: 750,
+    cases: results[2].cases,
+    lo: 568,
+    hi: 633,
+  });
+  expect(rankFilms(updated, "early")).toEqual(rankFilms(slate, "early"));
+  expect(rankFilms(updated, "frozen")).toEqual(rankFilms(slate, "frozen"));
+  expect(
+    stageFilm.safeParse({ ...revised, history: [{ ...issue, issued: "2027-01-12T00:00:00Z" }] })
+      .success,
+  ).toBe(false);
+  expect(stageFilm.safeParse({ ...revised, history: [issue, issue] }).success).toBe(false);
+  expect(
+    stageFilm.safeParse({ ...revised, history: [{ ...issue, confirmed: true }] }).success,
+  ).toBe(false);
+  expect(nextCheck("2027-01-28", Date.parse("2026-12-31"))?.lead).toBe(14);
+  expect(nextCheck("2027-01-28", Date.parse("2027-01-27"))).toBeUndefined();
   const partial = structuredClone(slate);
   delete partial.films[0].retention;
   expect(slateSchema.safeParse(partial).success).toBe(false);
@@ -146,5 +194,82 @@ describe("Close races", () => {
     ]);
     expect(closePairs(rows.toReversed())).toEqual(pairs);
     expect(closePairs([rows[0], rows[2]])).toEqual([]);
+  });
+});
+
+describe("Expanded 2027 calendar", () => {
+  const asOf = "2026-12-30T00:00:00Z";
+  const film: Release = {
+    id: "new-1",
+    title: "Café",
+    date: "2027-03-08",
+    market: "FR",
+    source: "https://example.org/calendar",
+    genres: ["Drama"],
+    country: null,
+    distributor: null,
+    kind: null,
+    value: 200,
+    model: "Comparable films",
+    detail: "Historical comparison.",
+    peers: 3,
+    comps: [{ year: 2021, title: "Example", value: 210 }],
+    status: "active",
+    previousDate: null,
+    history: [{ issued: asOf, value: 200, model: "Comparable films" }],
+  };
+  it("merges only additions and keeps current featured ranks intact when browsing by date", () => {
+    const movies = rankFilms(slateSchema.parse(fixture()), "early");
+    const calendar = calendarSchema.parse({
+      asOf,
+      films: [
+        film,
+        { ...film, id: "old", title: movies[0].title },
+        {
+          ...film,
+          id: "new-2",
+          title: "Tentative",
+          status: "review",
+          value: null,
+          date: "2027-01-01",
+        },
+      ],
+    });
+    const rows = rankReleases(movies, additions(calendar, movies));
+    expect(rows).toHaveLength(12);
+    expect(rows[1]).toMatchObject({ overall: 2, film: { rank: 1, base: 139 } });
+    expect(filterReleases(rows, { ...initialFilter, order: "opening" })[0]).toMatchObject({
+      title: "Tentative",
+      overall: null,
+      value: null,
+    });
+    expect(
+      filterReleases(rows, {
+        ...initialFilter,
+        month: "03",
+        query: "cafe",
+        category: "method:" + film.model,
+      }),
+    ).toEqual([rows[0]]);
+    expect(filterReleases(rows, { ...initialFilter, category: "ranked" })).toHaveLength(11);
+    expect(filterReleases(rows, { ...initialFilter, category: "unranked" })).toHaveLength(1);
+    expect(filterReleases(rows, { ...initialFilter, category: "genre:Drama" })).toHaveLength(2);
+    expect(filterReleases(rows, { ...initialFilter, month: "09" })).toHaveLength(0);
+    expect(rows[0]).toMatchObject({ overall: 1, title: film.title });
+  });
+  it("rejects unverified amounts, future issues and unsafe date links", () => {
+    for (const change of [
+      { value: 190 },
+      { status: "review" },
+      { history: [] },
+      { source: "http://example.org" },
+      { source: "https://secret@example.org" },
+      { history: [{ ...film.history[0], issued: "2027-01-02T00:00:00Z" }] },
+    ]) {
+      expect(calendarSchema.safeParse({ asOf, films: [{ ...film, ...change }] }).success).toBe(
+        false,
+      );
+    }
+    expect(calendarSchema.safeParse({ asOf, films: [film, film] }).success).toBe(false);
   });
 });

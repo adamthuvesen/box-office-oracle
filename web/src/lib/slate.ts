@@ -1,3 +1,4 @@
+import type { StageFilm } from "./stages";
 import { z } from "zod";
 
 export type Source = "retention" | "early" | "frozen";
@@ -86,7 +87,7 @@ export const slateSchema = z.object({ asOf: z.iso.date(), films: z.array(row).le
     films.reduce((n, f) => n + f.frozen.cases.length, 0) === 57,
   "Incomplete 2027 snapshot",
 );
-export type Slate = z.infer<typeof slateSchema>;
+export type Slate = z.infer<typeof slateSchema> & { paths?: StageFilm[]; stageError?: boolean };
 export function snapshotSource(slate: Slate, requested: string | null): Source {
   if (requested === "frozen" || requested === "early") return requested;
   return slate.films[0]?.retention ? "retention" : "early";
@@ -99,6 +100,11 @@ export function rankFilms(slate: Slate, source: Source) {
       if (!model) throw new Error("Missing franchise snapshot");
       const { cases } = model;
       const values = cases.map((c) => c.value);
+      const path =
+        source === "retention"
+          ? slate.paths?.find((f) => f.title === title && f.original === values[0])
+          : undefined;
+      const latest = path?.history.at(-1);
       const eligible = history
         .filter((h) => h.value !== null)
         .map((h) => ({ ...h, value: Number(h.value) }))
@@ -112,7 +118,9 @@ export function rankFilms(slate: Slate, source: Source) {
         cases,
         history,
         eligible,
-        base: values[0],
+        path,
+        latest,
+        base: latest?.value ?? values[0],
         lo: Math.min(...values),
         hi: Math.max(...values),
         teams: [...new Set(cases.map((c) => c.team))],

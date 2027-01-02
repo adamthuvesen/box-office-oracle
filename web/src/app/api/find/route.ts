@@ -1,15 +1,17 @@
-import { loadHistory, loadSlate, loadIntelligence } from "@/lib/data";
+import { additions, releaseUrl } from "@/lib/calendar";
+import { loadCalendar, loadHistory, loadSlate, loadIntelligence } from "@/lib/data";
 import { lookup } from "@/lib/box-office";
 import { campaign, dossier, profile } from "@/lib/intelligence";
 export async function GET(request: Request) {
   const q = lookup((new URL(request.url).searchParams.get("q") ?? "").slice(0, 100));
   const options = { headers: { "Cache-Control": "private, no-store" } };
   if (q.length < 2) return Response.json([], options);
-  const [slate, data, releases, world] = await Promise.all([
+  const [slate, data, releases, world, calendar] = await Promise.all([
     loadSlate().catch(() => null),
     loadIntelligence().catch(() => null),
     loadHistory(false).catch(() => null),
     loadHistory(true).catch(() => null),
+    loadCalendar().catch(() => null),
   ]);
   const matches = (title: string) => lookup(title).includes(q);
   const titles = slate?.films.filter((f) => matches(f.title)).slice(0, 3) ?? [];
@@ -32,6 +34,12 @@ export async function GET(request: Request) {
   return Response.json(
     [
       ...titles.map((f) => ({ title: f.title, kind: "Forecast", href: dossier(f.id) })),
+      ...(slate
+        ? additions(calendar, slate.films)
+            .filter((f) => matches(f.title))
+            .slice(0, 3)
+            .map((f) => ({ title: f.title, kind: "2027 release", href: releaseUrl(f.id) }))
+        : []),
       ...brands.map((b) => ({ title: b.name, kind: "Franchise", href: profile(b.name) })),
       ...(data?.signals
         .filter((s) => matches(s.title))

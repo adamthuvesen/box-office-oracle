@@ -1,3 +1,4 @@
+import { ForecastPath } from "./forecast-path";
 import { ForecastWatch } from "./watch";
 import type { Watch } from "@/lib/watch";
 import { type Signal, relative, multiple, campaign, profile } from "@/lib/intelligence";
@@ -6,18 +7,23 @@ import Link from "next/link";
 import { searchChange, nextFilms, cash, cost, span, type Film, type Source } from "@/lib/slate";
 import { Icon } from "./controls";
 import { limitation } from "./notes";
-type Scenario = { index: number; pick: (i: number) => void; run: Film["cases"][number] };
+type Scenario = {
+  index: number | null;
+  pick: (i: number | null) => void;
+  run: Film["cases"][number];
+};
 type Props = { f: Film; state: Scenario };
 function Trajectory({ f, state }: Props) {
   const scroll = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (scroll.current) scroll.current.scrollLeft = scroll.current.scrollWidth;
   }, []);
+  const label = state.index === null ? "2027 estimate" : "2027 scenario";
   const rows = [
       ...f.eligible.slice().reverse(),
-      { year: 2027, title: f.title, value: state.run.value },
+      { year: 2027, title: f.title, value: state.index === null ? f.base : state.run.value },
     ],
-    max = Math.max(f.hi, ...f.eligible.map((h) => h.value)),
+    max = Math.max(f.hi, f.base, ...f.eligible.map((h) => h.value)),
     [target, focus] = useState(rows.length - 1);
   const step = 100 / (rows.length - 1),
     y = (v: number) => 100 - (78 * v) / max;
@@ -55,7 +61,7 @@ function Trajectory({ f, state }: Props) {
             </svg>
             {rows.map((h, i) => (
               <div className="stop" key={i} style={{ left: i * step + "%" }}>
-                {h.year === 2027 && (
+                {h.year === 2027 && state.index !== null && (
                   <i
                     className="scenarioBar"
                     style={{ top: y(f.hi) + "%", height: y(f.lo) - y(f.hi) + "%" }}
@@ -68,7 +74,7 @@ function Trajectory({ f, state }: Props) {
                   aria-label={
                     h.title +
                     " " +
-                    (h.year === 2027 ? "2027 scenario" : h.year) +
+                    (h.year === 2027 ? label : h.year) +
                     " " +
                     (h.value ? cash(h.value) : "Unavailable")
                   }
@@ -85,7 +91,7 @@ function Trajectory({ f, state }: Props) {
         <span>{rows[target].title}</span>
         <small>
           {target === rows.length - 1
-            ? "2027 scenario"
+            ? label
             : rows[target].value
               ? "Historical gross"
               : "Gross unavailable"}
@@ -102,7 +108,7 @@ function Matrix({ f, state }: Props) {
         <small>
           {f.teams.length > 1 ? "Assumed budget by team and studio" : "Assumed production budget"}
         </small>
-        <button className="reset" disabled={!index} onClick={() => pick(0)}>
+        <button className="reset" disabled={index === null} onClick={() => pick(null)}>
           Reset
         </button>
       </div>
@@ -147,9 +153,11 @@ function Matrix({ f, state }: Props) {
           <b>{cash(run.value)}</b>
         </div>
         <span>
-          {index === 0
-            ? "Central estimate"
-            : (run.value > f.base ? "+" : "−") + cash(Math.abs(run.value - f.base)) + " vs central"}
+          {!index
+            ? "Original budget case"
+            : (run.value > f.cases[0].value ? "+" : "−") +
+              cash(Math.abs(run.value - f.cases[0].value)) +
+              " vs central"}
         </span>
       </div>
       {f.hi > f.lo && (
@@ -178,8 +186,10 @@ export function EditionDossier({
   source,
   signal,
   watch,
+  asOf,
   now,
 }: {
+  asOf: string;
   now: number;
   watch?: Watch;
   signal?: Signal;
@@ -187,19 +197,23 @@ export function EditionDossier({
   back: () => void;
   source: Source;
 }) {
-  const [index, pick] = useState(0);
-  const state = { index, pick, run: f.cases[index] };
+  const [index, pick] = useState<number | null>(null);
+  const state = { index, pick, run: f.cases[index ?? 0] };
   const prior = f.eligible[0];
   const collection = Object.entries(nextFilms).find(([, id]) => id === f.id)?.[0];
-  const shift = Math.round((state.run.value / prior.value - 1) * 100);
+  const shown = index === null ? f.base : state.run.value;
+  const shift = Math.round((shown / prior.value - 1) * 100);
   return (
     <article className="report wrap" aria-label="Film dossier">
+      {source === "retention" && f.path && (
+        <ForecastPath film={f} asOf={asOf} opening={f.path.opening} now={now} />
+      )}
       <div className="reportBody">
         <section>
           <div className="micro">Franchise history</div>
           <h2>Against the {prior.year} release</h2>
           <p className="readingDelta" aria-live="polite">
-            At {cash(state.run.value)}, this {state.index ? "scenario" : "estimate"} is{" "}
+            At {cash(shown)}, this {index !== null ? "budget scenario" : "estimate"} is{" "}
             <strong>
               {shift === 0
                 ? "within 1% of"
@@ -208,7 +222,10 @@ export function EditionDossier({
             {prior.title}.
           </p>
           <Trajectory key={index} f={f} state={state} />
-          <small>Worldwide theatrical gross · Nominal USD · Dashed line to 2027 scenario</small>
+          <small>
+            Worldwide theatrical gross · Nominal USD · Dashed line to 2027{" "}
+            {index === null ? "estimate" : "scenario"}
+          </small>
           {prior.reported && (
             <small>
               Variety reported approximately {cash(prior.value)} worldwide for {prior.title}.
@@ -232,9 +249,9 @@ export function EditionDossier({
                 : "Franchise model · Direct series history"
               : source === "early"
                 ? "Early challenger · Fixed reference team"
-                : "Frozen slate · Original profiles"}
-            . Budget changes leave the slate rank fixed. The model excludes campaign and search
-            data.
+                : "Original research · Original profiles"}
+            . These original budget cases exclude campaign updates. Testing a budget leaves the
+            current forecast and rank unchanged.
           </p>
           <Matrix f={f} state={state} />
         </section>

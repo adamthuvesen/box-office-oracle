@@ -63,8 +63,8 @@ def _priors(rows: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def rebuild(history: pd.DataFrame, lineage: pd.DataFrame) -> pd.DataFrame:
-    """Replace every inherited series feature. Blank reviewed IDs mean no linked prior."""
+def reviewed_releases(history: pd.DataFrame, lineage: pd.DataFrame) -> pd.DataFrame:
+    """Align the financial history once, before applying either forecast clock."""
     rows = _aligned(history, lineage, ["qid", "first_date", "lineage_id"])
     rows["first_date"] = pd.to_datetime(rows.first_date, format="%Y-%m-%d")
     if not rows.first_date.dt.year.eq(rows.year).all():
@@ -74,6 +74,12 @@ def rebuild(history: pd.DataFrame, lineage: pd.DataFrame) -> pd.DataFrame:
         raise ValueError("Invalid worldwide gross")
     rows["cost"] = np.where(rows.missing.eq(0), 40e6 * np.exp(rows.logb), np.nan)
     rows["lineage_id"] = rows.lineage_id.replace("", np.nan)
+    return rows
+
+
+def rebuild(history: pd.DataFrame, lineage: pd.DataFrame) -> pd.DataFrame:
+    """Replace every inherited series feature. Blank reviewed IDs mean no linked prior."""
+    rows = reviewed_releases(history, lineage)
     blocks: list[dict[str, float | str]] = [dict(EMPTY) for _ in range(len(rows))]
     for _, films in rows.groupby("lineage_id"):
         prior = _priors(films)
@@ -87,7 +93,7 @@ def rebuild(history: pd.DataFrame, lineage: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([rows.drop(columns=SERIES), features], axis=1)
 
 
-def _design(rows: pd.DataFrame) -> early.Array:
+def retention_design(rows: pd.DataFrame) -> early.Array:
     return np.column_stack(
         [
             np.log(rows.last_usd),
@@ -107,7 +113,7 @@ type Variant = Literal["specialist", "direct", "hierarchy"]
 
 
 def _augmented(rows: pd.DataFrame, variant: Variant) -> early.Array:
-    base = _design(rows)
+    base = retention_design(rows)
     if variant == "specialist":
         return base
     keys = ["series_score"]
@@ -130,22 +136,28 @@ def retention(
         raise ValueError("Missing commercial training or scenario inputs")
     x = _augmented(fit, variant)
     z = _augmented(test, variant)
+    y = to_log_target(fit.gross_usd.to_numpy(float)) - to_log_target(fit.last_usd.to_numpy(float))
+    base = np.where(fit.year.isin([2020, 2021]), 0.25, 1.0)
+    change = fit_change(x, y, base, z)
+    result = from_log_target(to_log_target(test.last_usd.to_numpy(float)) + change)
+    if not np.isfinite(result).all() or (result <= 0).any():
+        raise ValueError("Invalid retention prediction")
+    return result
+
+
+def fit_change(x: early.Array, y: early.Array, base: early.Array, z: early.Array) -> early.Array:
+    """Robust log retention. The caller supplies only eligible training examples."""
     center, scale = x.mean(axis=0), x.std(axis=0).clip(0.1)
     x = np.column_stack([np.ones(len(x)), ((x - center) / scale).clip(-3, 3)])
     z = np.column_stack([np.ones(len(z)), ((z - center) / scale).clip(-3, 3)])
-    y = to_log_target(fit.gross_usd.to_numpy(float)) - to_log_target(fit.last_usd.to_numpy(float))
     penalty = np.diag([0.0] + [20.0] * (x.shape[1] - 1))
-    base = np.where(fit.year.isin([2020, 2021]), 0.25, 1.0)
     weights = base
     coef = np.zeros(x.shape[1])
     for _ in range(4):
         weighted = x.T * weights
         coef = np.linalg.solve(weighted @ x + penalty, weighted @ y)
         weights = base * np.minimum(1.0, 0.5 / np.maximum(abs(y - x @ coef), 1e-8))
-    result = from_log_target(to_log_target(test.last_usd.to_numpy(float)) + z @ coef)
-    if not np.isfinite(result).all() or (result <= 0).any():
-        raise ValueError("Invalid retention prediction")
-    return result
+    return z @ coef
 
 
 def forecast(
@@ -210,3 +222,28 @@ def forecast(
         output["direct"] = retention(fit, future_inputs, variant="direct")
         output["hierarchy"] = retention(fit, future_inputs, variant="hierarchy")
     return output
+
+
+def dated_tracks(rows: pd.DataFrame) -> pd.DataFrame:
+    """Reconstruct each release's own predecessor set before fitting any rolling model."""
+    records = []
+    for _, group in rows.groupby("lineage_id"):
+        prior = _priors(group)
+        for _, row in group.iterrows():
+            ready = group.loc[group.maturity.lt(row.issue)]
+            if ready.empty:
+                continue
+            block = _track(prior.loc[ready.index], int(row.year))
+            latest = ready.loc[ready.qid.eq(block["previous"])].iloc[0]
+            block["gap"] = max(1, int(row.year - latest.year))
+            records.append(
+                dict(
+                    qid=row.qid,
+                    prior_date=latest.first_date,
+                    prior_maturity=latest.maturity,
+                    **block,
+                )
+            )
+    if not records:
+        raise ValueError("No mature franchise history for this lead")
+    return rows.merge(pd.DataFrame(records), on="qid", how="left", validate="one_to_one")

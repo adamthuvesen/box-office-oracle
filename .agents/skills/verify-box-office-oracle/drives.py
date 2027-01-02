@@ -276,6 +276,32 @@ def spend_refusal(s: Session) -> str:
     return f"{len(SPEND_ENTRY_POINTS)} entry points refused, no tripwire hit"
 
 
+def rolling(s: Session) -> str:
+    """A spring release matures between the autumn film's early and late issues."""
+    root = s.copy / "docs/internal/pilot"
+    out = root / "results"
+    s.run("rolling", "archive", [PYTHON, "-m", "tests.rolling_fixture", str(root)])
+    s.run(
+        "rolling",
+        "replay",
+        [PYTHON, "-m", "scripts.rolling_forecast", "--root", str(root), "--out", str(out)],
+    )
+    with (out / "predictions.csv").open() as stream:
+        issues = {r["lead"]: r for r in csv.DictReader(stream) if r["qid"] == "autumn"}
+    s.check(
+        len(issues) == 8
+        and issues["365"]["previous"] == "b0"
+        and issues["2"]["previous"] == "spring"
+        and all(
+            r["last_maturity"] < r["issue"] and r["prior_maturity"] < r["issue"]
+            for r in issues.values()
+        ),
+        "rolling-date",
+        "Forecast used an unavailable result or missed a newly mature predecessor",
+    )
+    return "eight checkpoints retained, prior changes only after maturity"
+
+
 def forward(s: Session) -> str:
     """Issue windows are in the past so a capture must leave them empty."""
     root = s.copy / "docs/internal/forward"
@@ -348,6 +374,18 @@ DRIVES: dict[str, Drive] = {
                 "web/",
             ),
             web_data,
+        ),
+        Drive(
+            "rolling",
+            "rolling forecasts observe predecessor and training cutoffs",
+            (
+                "scripts/rolling_forecast.py",
+                "box_office/ml/rolling.py",
+                "box_office/ml/origins.py",
+                "box_office/ml/franchise.py",
+                "tests/rolling_fixture.py",
+            ),
+            rolling,
         ),
         Drive(
             "forward",

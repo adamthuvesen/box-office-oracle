@@ -1,5 +1,6 @@
+import { additions } from "@/lib/calendar";
 import { connection } from "next/server";
-import { loadHistory, loadSlate, loadIntelligence } from "@/lib/data";
+import { loadCalendar, loadHistory, loadSlate, loadIntelligence } from "@/lib/data";
 import { unpack } from "@/lib/box-office";
 import { rankFilms, snapshotSource } from "@/lib/slate";
 import { Reader, type Section } from "./reader";
@@ -8,9 +9,10 @@ import "./desk.css";
 
 export async function Desk({ section }: { section: Section }) {
   await connection();
-  const [data, slate, releases] = await Promise.all([
+  const [data, slate, calendar, releases] = await Promise.all([
     loadIntelligence().catch(() => undefined),
     loadSlate().catch(() => null),
+    section === "Overview" ? loadCalendar().catch(() => null) : null,
     section === "Overview" ? loadHistory(false).catch(() => null) : null,
   ]);
   const films = slate ? rankFilms(slate, snapshotSource(slate, null)) : [];
@@ -34,9 +36,11 @@ export async function Desk({ section }: { section: Section }) {
       section={section}
       data={valid ? data : null}
       films={films}
+      extraCount={additions(calendar, films).length}
       charts={charts}
       archiveDate={releases?.date}
       forecastDate={slate?.asOf}
+      stageError={slate?.stageError}
       invalid={data === undefined || (!!data && !valid)}
     />
   );

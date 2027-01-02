@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
+from box_office.eval_windows import ITERATION_END_YEAR, START_EVAL_YEAR
+from box_office.ml.origins import LEADS
 from box_office.ml.target import to_log_target
 
 type Array = NDArray[np.float64]
@@ -101,3 +103,55 @@ def franchise_metrics(
                 }
             )
     return pd.DataFrame(output)
+
+
+def review(
+    rows: pd.DataFrame, base: str, variant: str, *, expected: set[str]
+) -> dict[str, float | bool]:
+    """Screen one paired development cohort for prospective study. Never publish from this test."""
+    if (
+        len(rows) <= 3
+        or not rows.qid.is_unique
+        or rows.qid.isna().any()
+        or set(rows.qid) != expected
+        or rows.lead.nunique(dropna=False) != 1
+        or rows.lead.iloc[0] not in LEADS
+        or not rows.year.isin(range(START_EVAL_YEAR, ITERATION_END_YEAR + 1)).all()
+        or rows.year.isin([2020, 2021]).any()
+        or not rows.year.lt(2020).any()
+        or not rows.year.ge(2022).any()
+        or rows.brand.nunique() < 2
+    ):
+        raise ValueError("Require one complete ordinary development panel at one forecast lead")
+    stats = paired(rows, base, variant)
+    truth = rows.gross_usd.to_numpy(float)
+    pred = rows[[base, variant]].to_numpy(float)
+    squared = (to_log_target(pred) - to_log_target(truth)[:, None]) ** 2
+
+    def change(loss: Array) -> float:
+        before, after = np.sqrt(loss.mean(axis=0))
+        if before == 0:
+            return 0.0 if after == 0 else float("inf")
+        return float(100 * (after / before - 1))
+
+    order = np.argsort(squared[:, 0] - squared[:, 1], kind="stable")
+    overall = change(squared)
+    trimmed = change(squared[order[:-3]])
+    early = change(squared[rows.year.lt(2020).to_numpy()])
+    late = change(squared[rows.year.ge(2022).to_numpy()])
+    dollars = float(stats["mae_m"] - np.mean(abs(truth - pred[:, 0])) / 1e6)
+    return {
+        **stats,
+        "change_pct": overall,
+        "mae_change_m": dollars,
+        "without_best_three_pct": trimmed,
+        "early_pct": early,
+        "late_pct": late,
+        "qualifies_for_trial": bool(
+            overall <= -3
+            and stats["high"] < 0
+            and dollars <= 0
+            and trimmed < 0
+            and max(early, late) <= 5
+        ),
+    }

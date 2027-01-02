@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
-import { loadIntelligence, loadSlate, loadWatch } from "@/lib/data";
+import { loadCalendar, loadIntelligence, loadSlate, loadWatch } from "@/lib/data";
 import { Edition } from "@/components/edition/edition";
 import { ThemeToggle } from "@/components/theme-toggle";
 import "@/components/edition/edition.css";
+import "@/components/edition/calendar.css";
 
 export default function Home() {
   return (
@@ -21,15 +22,17 @@ export default function Home() {
 }
 async function Forecast() {
   await connection();
-  const [snapshot, data, watch] = await Promise.all([
+  const [snapshot, data, watch, calendar] = await Promise.all([
     loadSlate().catch(() => undefined),
     loadIntelligence().catch(() => null),
     loadWatch().catch(() => null),
+    loadCalendar().catch(() => undefined),
   ]);
   if (snapshot)
     return (
       <Edition
         slate={snapshot}
+        calendar={calendar}
         now={Date.now()}
         record={watch?.asOf === snapshot.asOf ? watch.close : undefined}
         watches={watch?.asOf === snapshot.asOf ? watch.films : []}

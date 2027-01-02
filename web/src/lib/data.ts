@@ -1,3 +1,6 @@
+import { calendarSchema } from "./calendar";
+import { stageSchema } from "./stages";
+import type { Slate } from "./slate";
 import { watchSchema } from "./watch";
 import { intelligenceSchema } from "./intelligence";
 import { sourceSchema } from "./box-office";
@@ -47,8 +50,43 @@ export async function loadMovie(tmdbId: number): Promise<Movie | null> {
   return movies?.find((m) => m.tmdb_id === tmdbId) ?? null;
 }
 
-export async function loadSlate() {
-  return readJson("slate-2027.json", slateSchema);
+export async function loadSlate(): Promise<Slate | null> {
+  if (process.env.ORACLE_RESEARCH_PREVIEW !== "1") return readJson("slate-2027.json", slateSchema);
+  const [slate, updates, watch] = await Promise.all([
+    readJson("slate-2027.json", slateSchema),
+    readJson("stages.json", stageSchema).catch(() => undefined),
+    loadWatch().catch(() => null),
+  ]);
+  if (!slate || updates === null) return slate;
+  const now = Date.now();
+  if (
+    !updates ||
+    Date.parse(updates.created) > now ||
+    watch?.asOf !== slate.asOf ||
+    !updates.films.every((f) =>
+      slate.films.some(
+        (movie) =>
+          movie.title === f.title &&
+          movie.retention?.cases[0].value === f.original &&
+          watch.films.some(
+            (w) =>
+              w.title === f.title &&
+              w.id === movie.id &&
+              w.opening === f.opening &&
+              w.base === f.original,
+          ),
+      ),
+    )
+  ) {
+    return { ...slate, stageError: true };
+  }
+  return {
+    ...slate,
+    paths: updates.films.map((f) => ({
+      ...f,
+      history: f.history.filter((e) => Date.parse(e.issued) <= now),
+    })),
+  };
 }
 
 export function loadHistory(world: boolean) {
@@ -61,4 +99,9 @@ export function loadIntelligence() {
 
 export function loadWatch() {
   return readJson("watch-2027.json", watchSchema);
+}
+
+export async function loadCalendar() {
+  if (process.env.ORACLE_RESEARCH_PREVIEW !== "1") return null;
+  return readJson("calendar-2027.json", calendarSchema);
 }
