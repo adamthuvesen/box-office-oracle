@@ -44,7 +44,7 @@ Every command that spends money or writes to production refuses until the caller
 - Random fixtures must be seeded (`np.random.default_rng(42)`).
 - Use `monkeypatch` for env-var changes; `tests/conftest.py` already restores host env at session end.
 
-Pull requests run `make check` first. Then separate CI jobs run the infra linters (actionlint, checkov), the lean inference tests, the suite with coverage, the dbt tests, and the web build. `make slow` runs the same lanes locally.
+Pull requests start `make check` and the credential-free synthetic verification and web build in parallel. The infra linters (actionlint, checkov), lean inference tests, coverage and dbt jobs still wait for `make check` to pass. Use `make slow` for the full local suite and offline dbt parse.
 
 Run one test file:
 

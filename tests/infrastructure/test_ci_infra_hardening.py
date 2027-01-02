@@ -261,15 +261,18 @@ def test_dbt_ci_includes_compile_step() -> None:
     )
 
 
-def test_ci_first_job_runs_make_check_and_gates_the_rest() -> None:
+def test_ci_only_independent_checks_start_without_the_fast_gate() -> None:
     data = yaml.safe_load(CI_YML.read_text())
     jobs = data["jobs"]
-    assert next(iter(jobs)) == "check"
+    assert "needs" not in jobs["check"]
     commands = "\n".join(step.get("run", "") for step in jobs["check"]["steps"])
     assert "make check" in commands
-    for name, job in jobs.items():
-        if name != "check":
-            assert job.get("needs") == "check", f"job {name} must declare needs: check"
+    web = jobs["web-build"]
+    assert "needs" not in web
+    assert web["permissions"] == {"contents": "read"}
+    assert "secrets" not in str(web).lower()
+    for name in ("infra-lint", "inference-lean", "coverage", "dbt-test"):
+        assert jobs[name]["needs"] == "check", f"job {name} must wait for check"
 
 
 def test_check_script_runs_lint_format_and_fast_tests() -> None:
@@ -287,6 +290,8 @@ def test_ci_builds_web_app_through_recipes() -> None:
     commands = "\n".join(step.get("run", "") for step in steps)
 
     assert "make web-install" in commands
+    assert "make verify ARGS=all" in commands
+    assert "make verify ARGS=control" in commands
     assert "make web-build" in commands
 
 
